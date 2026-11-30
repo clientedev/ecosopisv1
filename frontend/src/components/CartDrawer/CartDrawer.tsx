@@ -76,7 +76,7 @@ export default function CartDrawer() {
                         <div className={styles.itemList}>
                             {cart.map((item, idx) => {
                                 const isItemDiscounted = item.isWholesale && isWholesaleUnlocked;
-                                const itemPrice = isItemDiscounted ? item.price * 0.55 : (item.price || 0);
+                                const itemPrice = isItemDiscounted ? item.price * 0.65 : (item.price || 0);
                                 return (
                                     <div key={`${item.id}-${idx}`} className={styles.cartItem}>
                                         <div className={styles.itemImageWrapper}>
@@ -103,7 +103,7 @@ export default function CartDrawer() {
 
                                             {item.isWholesale && (
                                                 <span className={styles.wholesaleItemBadge}>
-                                                    {isWholesaleUnlocked ? "Atacado • 45% OFF" : "Item em Atacado"}
+                                                    {isWholesaleUnlocked ? "Atacado • 35% OFF" : "Item em Atacado"}
                                                 </span>
                                             )}
 

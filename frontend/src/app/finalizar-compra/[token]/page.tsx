@@ -248,7 +248,7 @@ export default function FinalizarCompraWhatsAppPage() {
     };
   }, [checkoutToken]);
 
-  // Cálculos de Atacado (10+ itens elegíveis = 45% OFF) e Subtotal
+  // Cálculos de Atacado (10+ itens elegíveis = 35% OFF) e Subtotal
   const wholesaleCount = useMemo(
     () => items.filter((i) => i.isWholesale).reduce((acc, i) => acc + i.quantity, 0),
     [items]
@@ -260,7 +260,7 @@ export default function FinalizarCompraWhatsAppPage() {
     for (const item of items) {
       const unitPrice =
         isWholesaleEligible && item.isWholesale
-          ? Math.round(item.price * 0.55 * 100) / 100
+          ? Math.round(item.price * 0.65 * 100) / 100
           : item.price;
       sum += unitPrice * item.quantity;
     }
@@ -341,7 +341,7 @@ export default function FinalizarCompraWhatsAppPage() {
             }
             const unitPrice =
               isWholesaleEligible && item.isWholesale
-                ? Math.round(item.price * 0.55 * 100) / 100
+                ? Math.round(item.price * 0.65 * 100) / 100
                 : item.price;
             return {
               id: String(item.id),
@@ -545,7 +545,7 @@ export default function FinalizarCompraWhatsAppPage() {
 
     if (isWholesaleEligible) {
       setCouponMessage({
-        text: "Cupons não são cumulativos com o desconto de 45% de atacado.",
+        text: "Cupons não são cumulativos com o desconto de 35% de atacado.",
         isError: true,
       });
       return;
@@ -657,7 +657,7 @@ export default function FinalizarCompraWhatsAppPage() {
         quantity: item.quantity,
         price:
           isWholesaleEligible && item.isWholesale
-            ? Math.round(item.price * 0.55 * 100) / 100
+            ? Math.round(item.price * 0.65 * 100) / 100
             : item.price,
       })),
       total_amount: finalTotal,
@@ -768,7 +768,7 @@ export default function FinalizarCompraWhatsAppPage() {
               product_id: item.id,
               product_name: discounted ? `${item.name} (Atacado)` : item.name,
               quantity: item.quantity,
-              price: discounted ? Math.round(item.price * 0.55 * 100) / 100 : item.price,
+              price: discounted ? Math.round(item.price * 0.65 * 100) / 100 : item.price,
             };
           }),
           total: finalTotal,
@@ -1085,9 +1085,9 @@ export default function FinalizarCompraWhatsAppPage() {
                 {/* Alerta de Atacado igual ao /carrinho */}
                 {wholesaleCount > 0 && isWholesaleEligible && (
                   <div className={`${styles.wholesaleBanner} ${styles.wholesaleBannerActive}`}>
-                    <span className={styles.wholesaleTag}>🔥 Lote de Fábrica Ativado (45% OFF)</span>
+                    <span className={styles.wholesaleTag}>🔥 Lote de Fábrica Ativado (35% OFF)</span>
                     <p className={styles.wholesaleText}>
-                      Você garantiu <strong>45% de desconto de atacado</strong> (economia de{" "}
+                      Você garantiu <strong>35% de desconto de atacado</strong> (economia de{" "}
                       <strong>R$ {wholesaleSavings.toFixed(2).replace(".", ",")}</strong>)!
                     </p>
                   </div>
@@ -1097,7 +1097,7 @@ export default function FinalizarCompraWhatsAppPage() {
                     <span className={styles.wholesaleTag}>⚡ Oportunidade de Atacado</span>
                     <p className={styles.wholesaleText}>
                       Adicione mais <strong>{10 - wholesaleCount} unidades</strong> elegíveis para
-                      ativar <strong>45% OFF direto de fábrica</strong>!
+                      ativar <strong>35% OFF direto de fábrica</strong>!
                     </p>
                   </div>
                 )}
@@ -1125,7 +1125,7 @@ export default function FinalizarCompraWhatsAppPage() {
                       );
                       const unitPrice =
                         isWholesaleEligible && item.isWholesale
-                          ? Math.round(item.price * 0.55 * 100) / 100
+                          ? Math.round(item.price * 0.65 * 100) / 100
                           : item.price;
 
                       return (
@@ -1142,7 +1142,7 @@ export default function FinalizarCompraWhatsAppPage() {
                                     className={`${styles.wholesaleBadge} ${isWholesaleEligible ? styles.wholesaleBadgeUnlocked : ""
                                       }`}
                                   >
-                                    {isWholesaleEligible ? "ATACADO • 45% OFF" : "ATACADO (MÍN. 10)"}
+                                    {isWholesaleEligible ? "ATACADO • 35% OFF" : "ATACADO (MÍN. 10)"}
                                   </span>
                                 )}
                               </div>
@@ -1649,7 +1649,7 @@ export default function FinalizarCompraWhatsAppPage() {
 
                 {isWholesaleEligible && wholesaleSavings > 0 && (
                   <div className={`${styles.summaryRow} ${styles.summaryRowDiscount}`}>
-                    <span>Desconto Atacado (45% OFF)</span>
+                    <span>Desconto Atacado (35% OFF)</span>
                     <span>Applied (-R$ {wholesaleSavings.toFixed(2).replace(".", ",")})</span>
                   </div>
                 )}
@@ -1742,7 +1742,7 @@ export default function FinalizarCompraWhatsAppPage() {
                               quantity: item.quantity,
                               price:
                                 isWholesaleEligible && item.isWholesale
-                                  ? Math.round(item.price * 0.55 * 100) / 100
+                                  ? Math.round(item.price * 0.65 * 100) / 100
                                   : item.price,
                             })),
                             total: finalTotal,

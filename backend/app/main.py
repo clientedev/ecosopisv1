@@ -556,12 +556,12 @@ async def startup_event():
         # Create tables from models
         Base.metadata.create_all(bind=engine)
 
-        # Black Friday 2026: aplica/desfaz os preços sozinho no horário programado
+        # Pós-Black Friday 2026: limpeza única (tema, promoções, banners, aviso do atacado)
         try:
-            from app.core.promo_schedule import start_scheduler
-            start_scheduler()
-        except Exception as promo_err:
-            logger.error(f"Failed to start promo scheduler: {promo_err}")
+            from app.core.post_bf_cleanup import run_once
+            run_once()
+        except Exception as cleanup_err:
+            logger.error(f"post_bf_cleanup falhou: {cleanup_err}")
         
         # Seed World Cup Matches
         from datetime import datetime, timezone, timedelta

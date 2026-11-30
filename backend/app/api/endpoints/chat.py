@@ -183,7 +183,7 @@ def get_product_context(db: Session) -> str:
         "## POLÍTICAS E VANTAGENS DA LOJA:\n"
         "- **Frete Grátis**: Para regiões Sul e Sudeste em compras a partir de R$ 148,90; Demais regiões do Brasil a partir de R$ 248,90.\n"
         "- **Cupom Primeira Compra**: O cupom `PRIMEIRACOMPRA` concede 10% de desconto na primeira compra de varejo.\n"
-        "- **Atacado / Revenda**: Desconto de 45% aplicado automaticamente a partir de 10 unidades de sabonetes/produtos de atacado.\n"
+        "- **Atacado / Revenda**: Desconto de 35% aplicado automaticamente a partir de 10 unidades de sabonetes/produtos de atacado.\n"
         "- **Formas de Pagamento**: PIX (aprovação imediata), Cartão de Crédito em até 3x sem juros (ou até 12x), e o exclusivo **Pagamento Combinado (PIX + Cartão de Crédito na mesma compra)**.\n"
         "- **Compra como Visitante**: O cliente pode finalizar compras tranquilamente sem precisar criar conta antes.\n\n"
         "## REGRA PADRÃO OBRIGATÓRIA DE ENCERRAMENTO:\n"
@@ -496,7 +496,7 @@ def generate_fallback_response(user_msg: str, db: Session) -> str:
         return (
             "Aproveite as nossas vantagens especiais: 🎁\n\n"
             "- **Cupom PRIMEIRACOMPRA:** ganhe 10% de desconto no seu primeiro pedido de varejo;\n"
-            "- **Atacado Ecosopis:** comprando a partir de 10 unidades de sabonetes/atacado, você ganha **45% de desconto** automático no carrinho para revender ou abastecer seu estoque!\n\n"
+            "- **Atacado Ecosopis:** comprando a partir de 10 unidades de sabonetes/atacado, você ganha **35% de desconto** automático no carrinho para revender ou abastecer seu estoque!\n\n"
             f"💬 {HUMAN_SUPPORT_CTA}"
         )
 

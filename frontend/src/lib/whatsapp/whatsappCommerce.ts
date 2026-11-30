@@ -484,7 +484,7 @@ function buildProductExplanationMessage(product: CatalogProduct): string {
 
   msg += `\n💰 *Valor unitário:* *${formatBRL(price)}*`;
   if (product.is_wholesale) {
-    const wholesalePrice = Math.round(product.price * 0.55 * 100) / 100;
+    const wholesalePrice = Math.round(product.price * 0.65 * 100) / 100;
     msg += `\n📦 _Atacado (a partir de 10 un. no pedido): ${formatBRL(wholesalePrice)}/un._`;
   }
   msg += `\n\n🔢 *Quantas unidades de "${product.name}" você deseja comprar?*\n`;
@@ -493,7 +493,7 @@ function buildProductExplanationMessage(product: CatalogProduct): string {
 }
 
 /**
- * Calcula subtotal considerando regra de atacado (10+ itens elegíveis = 45% OFF sobre preço original)
+ * Calcula subtotal considerando regra de atacado (10+ itens elegíveis = 35% OFF sobre preço original)
  */
 export function calculateCartTotals(cart: CommerceCartItem[]) {
   const wholesaleCount = cart
@@ -504,7 +504,7 @@ export function calculateCartTotals(cart: CommerceCartItem[]) {
   let subtotal = 0;
   for (const item of cart) {
     const unitPrice = isWholesaleUnlocked && item.isWholesale
-      ? Math.round(item.price * 0.55 * 100) / 100
+      ? Math.round(item.price * 0.65 * 100) / 100
       : item.price;
     subtotal += unitPrice * item.quantity;
   }
@@ -520,12 +520,12 @@ function buildCartSummaryText(cart: CommerceCartItem[]): string {
   let text = `🛒 *Resumo do seu Pedido:*\n`;
   cart.forEach((item, i) => {
     const unitPrice = isWholesaleUnlocked && item.isWholesale
-      ? Math.round(item.price * 0.55 * 100) / 100
+      ? Math.round(item.price * 0.65 * 100) / 100
       : item.price;
     text += `• ${item.quantity}x ${item.name} — *${formatBRL(unitPrice * item.quantity)}*\n`;
   });
   if (isWholesaleUnlocked) {
-    text += `🎉 _Desconto de Atacado (45% OFF) aplicado automaticamente!_\n`;
+    text += `🎉 _Desconto de Atacado (35% OFF) aplicado automaticamente!_\n`;
   }
   text += `💵 *Subtotal dos produtos:* *${formatBRL(subtotal)}*`;
   return text;
@@ -688,7 +688,7 @@ async function calculateShippingForWhatsApp(
       }
       const unitPrice =
         isWholesaleUnlocked && item.isWholesale
-          ? Math.round(item.price * 0.55 * 100) / 100
+          ? Math.round(item.price * 0.65 * 100) / 100
           : item.price;
       return {
         id: String(item.id),

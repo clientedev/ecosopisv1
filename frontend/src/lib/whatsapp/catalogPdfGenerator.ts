@@ -585,7 +585,7 @@ export async function generateCatalogPdfBuffer(products: CatalogProduct[]): Prom
       0.204,
       62,
       798,
-      'Frete Gratis Sul e Sudeste acima de R$ 148,90 • Atacado 45% OFF a partir de 10 unidades'
+      'Frete Gratis Sul e Sudeste acima de R$ 148,90 • Atacado 35% OFF a partir de 10 unidades'
     );
     stream += drawText(
       'F1',

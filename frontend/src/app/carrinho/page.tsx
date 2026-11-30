@@ -717,7 +717,7 @@ export default function CarrinhoPage() {
                 body: JSON.stringify({
                     items: cart.map(i => {
                         const isItemDiscounted = i.isWholesale && isWholesaleEligible;
-                        const finalPrice = isItemDiscounted ? i.price * 0.55 : i.price;
+                        const finalPrice = isItemDiscounted ? i.price * 0.65 : i.price;
                         return {
                             product_id: i.id,
                             product_name: isItemDiscounted ? `${i.name} (Atacado)` : i.name,
@@ -822,7 +822,7 @@ export default function CarrinhoPage() {
     const orderDataForPayment = {
         items: cart.map(i => {
             const isItemDiscounted = i.isWholesale && isWholesaleEligible;
-            const finalPrice = isItemDiscounted ? i.price * 0.55 : i.price;
+            const finalPrice = isItemDiscounted ? i.price * 0.65 : i.price;
             return {
                 id: i.id,
                 product_id: i.id,
@@ -1064,7 +1064,7 @@ export default function CarrinhoPage() {
                                 <div className={styles.wholesaleAlertBox}>
                                     <span className={styles.wholesaleAlertTag}>🔥 LOTE DE FÁBRICA ATIVADO</span>
                                     <p className={styles.wholesaleAlertText}>
-                                        Você garantiu <strong>45% de desconto de atacado</strong> (condição por tempo limitado: de <span className={styles.wholesaleStrikethrough}>30%</span> por <strong>45% OFF</strong> nos itens de atacado).
+                                        Você garantiu <strong>35% de desconto de atacado</strong> nos itens de atacado.
                                     </p>
                                 </div>
                             )}
@@ -1072,7 +1072,7 @@ export default function CarrinhoPage() {
                                 <div className={styles.wholesalePendingBox}>
                                     <span className={styles.wholesalePendingTag}>⚡ OPORTUNIDADE DE ATACADO</span>
                                     <p className={styles.wholesalePendingText}>
-                                        Faltam <strong>{10 - wholesaleCount} produtos</strong> de atacado para ativar <strong>45% OFF</strong> direto de fábrica (de <span className={styles.wholesaleStrikethrough}>30%</span> por <strong>45% OFF</strong>).
+                                        Faltam <strong>{10 - wholesaleCount} produtos</strong> de atacado para ativar <strong>35% OFF</strong> direto de fábrica.
                                     </p>
                                 </div>
                             )}
@@ -1094,7 +1094,7 @@ export default function CarrinhoPage() {
                                         </div>
                                         {item.isWholesale && (
                                             <span className={styles.wholesaleBadgeSmall}>
-                                                {isWholesaleEligible ? "ATACADO • 45% OFF" : "ATACADO (MÍN. 10)"}
+                                                {isWholesaleEligible ? "ATACADO • 35% OFF" : "ATACADO (MÍN. 10)"}
                                             </span>
                                         )}
                                         
@@ -1103,7 +1103,7 @@ export default function CarrinhoPage() {
                                                 {item.isWholesale && isWholesaleEligible ? (
                                                     <>
                                                         <span className={styles.oldPriceSmall}>R$ {item.price.toFixed(2)}</span>
-                                                        <span className={styles.newPriceSmall}>R$ {(item.price * 0.55).toFixed(2)}</span>
+                                                        <span className={styles.newPriceSmall}>R$ {(item.price * 0.65).toFixed(2)}</span>
                                                     </>
                                                 ) : (
                                                     <p className={styles.mobileSinglePrice}>R$ {item.price.toFixed(2)}</p>
@@ -1838,7 +1838,7 @@ export default function CarrinhoPage() {
                                     <div className={styles.wholesaleAlertBox}>
                                         <span className={styles.wholesaleAlertTag}>🔥 LOTE DE FÁBRICA ATIVADO</span>
                                         <p className={styles.wholesaleAlertText}>
-                                            Você garantiu <strong>45% de desconto de atacado</strong> (condição por tempo limitado: de <span className={styles.wholesaleStrikethrough}>30%</span> por <strong>45% OFF</strong> nos itens de atacado).
+                                            Você garantiu <strong>35% de desconto de atacado</strong> nos itens de atacado.
                                         </p>
                                     </div>
                                 )}
@@ -1846,7 +1846,7 @@ export default function CarrinhoPage() {
                                     <div className={styles.wholesalePendingBox}>
                                         <span className={styles.wholesalePendingTag}>⚡ OPORTUNIDADE DE ATACADO</span>
                                         <p className={styles.wholesalePendingText}>
-                                            Faltam <strong>{10 - wholesaleCount} produtos</strong> de atacado para ativar <strong>45% OFF</strong> direto de fábrica (de <span className={styles.wholesaleStrikethrough}>30%</span> por <strong>45% OFF</strong>).
+                                            Faltam <strong>{10 - wholesaleCount} produtos</strong> de atacado para ativar <strong>35% OFF</strong> direto de fábrica.
                                         </p>
                                     </div>
                                 )}
@@ -1865,7 +1865,7 @@ export default function CarrinhoPage() {
                                                     <h4>{item.name}</h4>
                                                     {item.isWholesale && (
                                                         <span className={styles.wholesaleBadgeSmall}>
-                                                            {isWholesaleEligible ? "ATACADO • 45% OFF" : "ATACADO (MÍN. 10)"}
+                                                            {isWholesaleEligible ? "ATACADO • 35% OFF" : "ATACADO (MÍN. 10)"}
                                                         </span>
                                                     )}
                                                 </div>
@@ -1873,7 +1873,7 @@ export default function CarrinhoPage() {
                                                     {item.isWholesale && isWholesaleEligible ? (
                                                         <>
                                                             <span className={styles.oldPriceSmall}>R$ {item.price.toFixed(2)}</span>
-                                                            <span className={styles.newPriceSmall}>R$ {(item.price * 0.55).toFixed(2)}</span>
+                                                            <span className={styles.newPriceSmall}>R$ {(item.price * 0.65).toFixed(2)}</span>
                                                         </>
                                                     ) : (
                                                         <p>R$ {item.price.toFixed(2)}</p>
@@ -2266,7 +2266,7 @@ export default function CarrinhoPage() {
                                     <div className={styles.miniItemsList}>
                                         {cart.map(item => {
                                             const isItemDiscounted = item.isWholesale && isWholesaleEligible;
-                                            const itemPrice = isItemDiscounted ? item.price * 0.55 : item.price;
+                                            const itemPrice = isItemDiscounted ? item.price * 0.65 : item.price;
                                             return (
                                                 <div key={item.id} className={styles.miniItemRow}>
                                                     <img 

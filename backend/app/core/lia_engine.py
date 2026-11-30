@@ -34,7 +34,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 FREE_SHIPPING_SOUTH_SOUTHEAST = 148.90
 FREE_SHIPPING_OTHER_REGIONS = 248.90
 WHOLESALE_MIN_UNITS = 10
-WHOLESALE_FACTOR = 0.55  # 45% OFF
+WHOLESALE_FACTOR = 0.65  # 35% OFF
 
 
 # ───────────────────────────── utilidades de texto ─────────────────────────────
@@ -860,7 +860,7 @@ class LiaEngine:
             lines = [f"• **{x.name}**: {self.price_line(x)}" for x in prods[:4]]
             extra = ""
             if any(x.is_wholesale for x in prods):
-                extra = (f"\n\nNo **atacado**, a partir de {WHOLESALE_MIN_UNITS} unidades dos produtos de atacado você ganha 45% de desconto automático.")
+                extra = (f"\n\nNo **atacado**, a partir de {WHOLESALE_MIN_UNITS} unidades dos produtos de atacado você ganha 35% de desconto automático.")
             return LiaResult("Os valores atuais: 💚\n\n" + "\n".join(lines) + extra, product_ids=[x.id for x in prods[:4]],
                              intent=intent, topic=self._topic_for(None), confidence=0.9,
                              suggestions=["Calcular frete", "Ver promoções"])
@@ -973,9 +973,9 @@ class LiaEngine:
         total = round(unit * qty, 2)
         txt = f"{qty} × **{p.name}** = **{fmt_brl(total)}** ({fmt_brl(unit)} cada)."
         if wholesale:
-            txt += " Já com o **desconto de atacado de 45%** (a partir de 10 unidades). 🎉"
+            txt += " Já com o **desconto de atacado de 35%** (a partir de 10 unidades). 🎉"
         elif p.is_wholesale and qty < WHOLESALE_MIN_UNITS:
-            txt += f" Com {WHOLESALE_MIN_UNITS}+ unidades dos produtos de atacado, o preço cai 45%."
+            txt += f" Com {WHOLESALE_MIN_UNITS}+ unidades dos produtos de atacado, o preço cai 35%."
         gap = FREE_SHIPPING_SOUTH_SOUTHEAST - total
         txt += (f"\n\nPara **frete grátis** no Sul/Sudeste faltam {fmt_brl(gap)}." if gap > 0 else "\n\nIsso já garante **frete grátis** no Sul/Sudeste! 🚚")
         return LiaResult(txt, product_ids=[p.id], intent="calc", confidence=0.85, suggestions=["Calcular frete", "Pagamento"])
@@ -1049,12 +1049,12 @@ class LiaEngine:
     def _coupon(self, message, t, prods, concerns) -> LiaResult:
         return LiaResult(
             "Cupom **PRIMEIRACOMPRA**: 10% de desconto na primeira compra de varejo (vale para quem ainda não tem pedido pago). 🎁\n\n"
-            "Os produtos já estão com preços promocionais no site. No atacado, o desconto de 45% é aplicado automaticamente (não soma com cupom).",
+            "No atacado, o desconto de 35% é aplicado automaticamente (não soma com cupom).",
             intent="coupon", topic="Pagamentos", confidence=0.9, suggestions=["Ver promoções", "Atacado"])
 
     def _wholesale(self, message, t, prods, concerns) -> LiaResult:
         return LiaResult(
-            "Quer revender? Ótimo! 🌿 No **atacado Ecosopis**, a partir de **10 unidades** dos produtos de atacado você ganha **45% de desconto** automático no carrinho — "
+            "Quer revender? Ótimo! 🌿 No **atacado Ecosopis**, a partir de **10 unidades** dos produtos de atacado você ganha **35% de desconto** automático no carrinho — "
             "pode misturar produtos. Veja a página *Quero Revender* no menu ou me diga o que pretende comprar que eu calculo o valor.",
             intent="wholesale", confidence=0.9, suggestions=["Calcular 10 sabonetes", "Calcular frete"])
 

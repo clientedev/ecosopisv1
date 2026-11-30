@@ -127,7 +127,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
                         if (!p) return item;
                         const full = Number(p.price || 0);
                         const onSale = !!(p.is_on_sale && p.sale_price && Number(p.sale_price) > 0 && Number(p.sale_price) < full);
-                        // atacado parte sempre do preço cheio (45% aplicado no carrinho); varejo usa o promocional
+                        // atacado parte sempre do preço cheio (35% aplicado no carrinho); varejo usa o promocional
                         const newPrice = item.isWholesale ? full : (onSale ? Number(p.sale_price) : full);
                         if (!(newPrice > 0) || Math.abs(newPrice - Number(item.price)) < 0.005) return item;
                         changed = true;
@@ -228,7 +228,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     
     const cartTotal = cart.reduce((acc, item) => {
         const isItemDiscounted = item.isWholesale && isWholesaleUnlocked;
-        const itemPrice = isItemDiscounted ? item.price * 0.55 : item.price;
+        const itemPrice = isItemDiscounted ? item.price * 0.65 : item.price;
         return acc + (itemPrice * item.quantity);
     }, 0);
 

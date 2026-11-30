@@ -220,7 +220,7 @@ r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE,
 check("'(Atacado)' falso num produto comum → preço normal (400,00 + frete grátis)", r.status_code == 200 and abs(r.json()["total"] - 400.0) < 0.01, r.text[:150])
 r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE,
                 json=payload([item(P_WHOLE, 10, price=11.0, name="Sabonete Atacado (Atacado)")], shipping=18.40))
-check("atacado legítimo (10 un × 20 × 0,55 = 110 + 18,40)", r.status_code == 200 and abs(r.json()["total"] - 128.40) < 0.01, r.text[:150])
+check("atacado legítimo (10 un × 20 × 0,65 = 130 + 18,40)", r.status_code == 200 and abs(r.json()["total"] - 148.40) < 0.01, r.text[:150])
 
 print("\n▶ 4. Fraude: quitar pedido caro com pagamento de outro pedido")
 r = client.post("/api/payment/process-transparent-pix", headers=H_BOB,

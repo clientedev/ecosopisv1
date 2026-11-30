@@ -219,7 +219,7 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
             product_cache[pid] = prod
 
     # 3. Wholesale threshold detection
-    # Wholesale (45% OFF = price * 0.55) applies ONLY to products flagged is_wholesale
+    # Wholesale (35% OFF = price * 0.65) applies ONLY to products flagged is_wholesale
     # in the database, and only when the cart has >= 10 wholesale units
     # (same rule as CartContext.tsx: wholesaleItemsCount >= 10). The item name sent by
     # the browser (e.g. "(Atacado)") is never trusted to grant eligibility.
@@ -227,7 +227,7 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
         if "(Atacado)" in (it.product_name or ""):
             return True
         try:
-            return it.price is not None and abs(float(it.price) - round(float(prod.price or 0.0) * 0.55, 2)) < 0.05
+            return it.price is not None and abs(float(it.price) - round(float(prod.price or 0.0) * 0.65, 2)) < 0.05
         except (TypeError, ValueError):
             return False
 
@@ -269,7 +269,7 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
 
         if is_item_wholesale:
             has_wholesale_items = True
-            verified_price = round(float(prod.price or 0.0) * 0.55, 2)
+            verified_price = round(float(prod.price or 0.0) * 0.65, 2)
             if "(Atacado)" not in (item.product_name or ""):
                 item.product_name = f"{prod.name} (Atacado)"
                 item.name = item.product_name
@@ -290,12 +290,7 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
 
     # 4. Coupon verification
     discount_amount = 0.0
-    from app.core.promo_schedule import coupons_blocked as _bf_coupons_blocked
-    if data.coupon_code and _bf_coupons_blocked():
-        # Black Friday: cupons não acumulam com o preço promocional
-        data.coupon_code = None
-        discount_amount = 0.0
-    elif data.coupon_code and not has_wholesale_items:
+    if data.coupon_code and not has_wholesale_items:
         code_clean = data.coupon_code.strip().upper()
         if code_clean == "PRIMEIRACOMPRA":
             if _is_first_purchase(db, current_user, data):

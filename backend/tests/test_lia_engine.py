@@ -133,7 +133,7 @@ def test_free_shipping_rules():
 def test_payment_and_coupon_and_wholesale():
     assert "PIX" in ask("quais as formas de pagamento?").reply
     assert "PRIMEIRACOMPRA" in ask("tem cupom de desconto?").reply
-    assert "45%" in ask("quero revender, tem atacado?").reply
+    assert "35%" in ask("quero revender, tem atacado?").reply
 
 
 def test_calc_total_and_wholesale():
