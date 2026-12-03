@@ -122,7 +122,7 @@ export default function RootLayout({
                     entry splash already shows in the right colors. */}
                 <script
                     dangerouslySetInnerHTML={{
-                        __html: `try{var d=document.documentElement;var t=localStorage.getItem("ecosopis_active_theme");if(t&&t!=="default")d.setAttribute("data-theme",t);}catch(e){}`,
+                        __html: `try{var d=document.documentElement;var t=localStorage.getItem("ecosopis_active_theme");if(t&&t!=="default"&&t!=="black_friday")d.setAttribute("data-theme",t);}catch(e){}`,
                     }}
                 />
             </head>
