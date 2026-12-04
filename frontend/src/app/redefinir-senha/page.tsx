@@ -4,10 +4,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
+import { useAuth } from "@/context/AuthContext";
 import styles from "../conta/page.module.css";
 
 function RedefinirSenhaForm() {
     const router = useRouter();
+    const { refreshProfile } = useAuth();
     const searchParams = useSearchParams();
     const token = searchParams.get("token") || "";
     const isActivate = searchParams.get("activate") === "1";
@@ -65,12 +67,15 @@ function RedefinirSenhaForm() {
                 const data = await res.json().catch(() => ({}));
                 if (data.access_token && typeof window !== "undefined") {
                     localStorage.setItem("token", data.access_token);
+                    localStorage.setItem("remember_me", "true");
+                    localStorage.removeItem("user");
                     sessionStorage.setItem("session_active", "true");
+                    await refreshProfile().catch(() => false);
                     setAutoLoggedIn(true);
                     setSuccess(true);
                     setTimeout(() => {
                         window.location.href = "/perfil?tab=orders";
-                    }, 2200);
+                    }, 1200);
                 } else if (isFirstAccess) {
                     setAutoLoggedIn(true);
                     setSuccess(true);
@@ -124,7 +129,7 @@ function RedefinirSenhaForm() {
                                     {isActivate
                                         ? "Ativar Minha Conta & Definir Senha"
                                         : isFirstAccess
-                                        ? "Definir Nova Senha dePrimeiro Acesso"
+                                        ? "Definir Nova Senha de Primeiro Acesso"
                                         : "Criar nova senha"}
                                 </h1>
                                 <p style={{ color: "#64748b", fontSize: "0.9rem" }}>

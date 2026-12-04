@@ -5,11 +5,13 @@ import Link from "next/link";
 import styles from "../../dashboard.module.css";
 import AdminSidebar from "@/components/AdminSidebar/AdminSidebar";
 import AdminLayout from "@/components/AdminLayout/AdminLayout";
-import { ArrowLeft, User, Mail, ShoppingBag, Calendar } from "lucide-react";
+import { ArrowLeft, User, Mail, ShoppingBag, Calendar, KeyRound } from "lucide-react";
+import AccessReminderModal from "../AccessReminderModal";
 
 export default function UserProfileAdmin() {
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [showReminderModal, setShowReminderModal] = useState(false);
     const params = useParams();
     const router = useRouter();
 
@@ -66,13 +68,31 @@ export default function UserProfileAdmin() {
                             Visualização detalhada e histórico de compras do cliente.
                         </p>
                     </div>
-                    <Link 
-                        href="/admin/dashboard/usuarios" 
-                        className={styles.editBtn}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
-                    >
-                        <ArrowLeft size={16} /> Voltar para Usuários
-                    </Link>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        {user.email && (
+                            <button
+                                type="button"
+                                className={styles.editBtn}
+                                onClick={() => setShowReminderModal(true)}
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: '#2d5a27',
+                                    color: '#ffffff'
+                                }}
+                            >
+                                <KeyRound size={16} /> Lembrete de Acesso (E-mail / PDF)
+                            </button>
+                        )}
+                        <Link 
+                            href="/admin/dashboard/usuarios" 
+                            className={styles.editBtn}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
+                        >
+                            <ArrowLeft size={16} /> Voltar para Usuários
+                        </Link>
+                    </div>
                 </header>
 
                 <div className={styles.stats}>
@@ -133,6 +153,10 @@ export default function UserProfileAdmin() {
                     </table>
                 </div>
             </main>
+            <AccessReminderModal
+                user={showReminderModal ? user : null}
+                onClose={() => setShowReminderModal(false)}
+            />
         </AdminLayout>
     );
 }

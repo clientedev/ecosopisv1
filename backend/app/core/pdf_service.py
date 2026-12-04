@@ -1,6 +1,7 @@
 import os
 import io
 from datetime import datetime
+from xml.sax.saxutils import escape as xml_escape
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
@@ -356,6 +357,353 @@ def generate_shipping_label_pdf(order: dict) -> bytes:
     story.append(Paragraph("Obrigado por apoiar a beleza consciente e natural!", footer_thanks_style))
 
     # Build document
+    doc.build(story)
+    pdf_bytes = buffer.getvalue()
+    buffer.close()
+    return pdf_bytes
+
+
+def _pdf_brl(value) -> str:
+    try:
+        num = float(value or 0.0)
+    except (TypeError, ValueError):
+        num = 0.0
+    return f"R$ {num:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def generate_user_access_reminder_pdf(data: dict) -> bytes:
+    """Gera um PDF A4 com lembrete de acesso (e-mail), link de redefinição e produtos comprados/enviados/entregues."""
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=15 * mm,
+        leftMargin=15 * mm,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
+    )
+
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        "ReminderBrandTitle",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=22,
+        textColor=colors.HexColor("#2d5a27"),
+        alignment=TA_LEFT,
+        spaceAfter=2,
+    )
+    doc_title_style = ParagraphStyle(
+        "ReminderDocTitle",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=12.5,
+        textColor=colors.HexColor("#1f2937"),
+        alignment=TA_RIGHT,
+        spaceAfter=3,
+    )
+    date_style = ParagraphStyle(
+        "ReminderDate",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=8.5,
+        textColor=colors.HexColor("#4b5563"),
+        alignment=TA_RIGHT,
+    )
+    body_style = ParagraphStyle(
+        "ReminderBody",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=10,
+        textColor=colors.HexColor("#1f2937"),
+        leading=15,
+    )
+    section_heading_style = ParagraphStyle(
+        "ReminderSectionHeading",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        textColor=colors.HexColor("#2d5a27"),
+        spaceBefore=6,
+        spaceAfter=6,
+    )
+    box_label_style = ParagraphStyle(
+        "ReminderBoxLabel",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8.5,
+        textColor=colors.HexColor("#166534"),
+        leading=12,
+    )
+    box_value_style = ParagraphStyle(
+        "ReminderBoxValue",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        textColor=colors.HexColor("#14532d"),
+        leading=15,
+    )
+    link_style = ParagraphStyle(
+        "ReminderLink",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=9,
+        textColor=colors.HexColor("#1e293b"),
+        leading=13,
+    )
+    note_style = ParagraphStyle(
+        "ReminderNote",
+        parent=styles["Normal"],
+        fontName="Helvetica-Oblique",
+        fontSize=8,
+        textColor=colors.HexColor("#64748b"),
+        leading=11,
+    )
+    order_header_style = ParagraphStyle(
+        "ReminderOrderHeader",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=9.5,
+        textColor=colors.HexColor("#1e293b"),
+        leading=13,
+    )
+    table_header_style = ParagraphStyle(
+        "ReminderTableHeader",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8.5,
+        textColor=colors.white,
+        alignment=TA_LEFT,
+    )
+    table_header_center_style = ParagraphStyle(
+        "ReminderTableHeaderCenter",
+        parent=table_header_style,
+        alignment=TA_CENTER,
+    )
+    table_header_right_style = ParagraphStyle(
+        "ReminderTableHeaderRight",
+        parent=table_header_style,
+        alignment=TA_RIGHT,
+    )
+    table_body_style = ParagraphStyle(
+        "ReminderTableBody",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=9,
+        textColor=colors.HexColor("#1f2937"),
+        alignment=TA_LEFT,
+    )
+    table_body_center_style = ParagraphStyle(
+        "ReminderTableBodyCenter",
+        parent=table_body_style,
+        alignment=TA_CENTER,
+    )
+    table_body_right_style = ParagraphStyle(
+        "ReminderTableBodyRight",
+        parent=table_body_style,
+        alignment=TA_RIGHT,
+    )
+    total_style = ParagraphStyle(
+        "ReminderOrderTotal",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=9.5,
+        textColor=colors.HexColor("#2d5a27"),
+        alignment=TA_RIGHT,
+    )
+    footer_style = ParagraphStyle(
+        "ReminderFooter",
+        parent=styles["Normal"],
+        fontName="Helvetica-Oblique",
+        fontSize=9,
+        textColor=colors.HexColor("#2d5a27"),
+        alignment=TA_CENTER,
+    )
+
+    customer_name = (data.get("customer_name") or "").strip()
+    email = (data.get("email") or "").strip()
+    reset_link = (data.get("reset_link") or "").strip()
+    orders = data.get("orders") or []
+
+    escaped_store = xml_escape(STORE_NAME)
+    escaped_name = xml_escape(customer_name)
+    escaped_email = xml_escape(email)
+    escaped_link_attr = xml_escape(reset_link, {'"': "&quot;"})
+    escaped_link_text = xml_escape(reset_link)
+    issued_at = datetime.now().strftime("%d/%m/%Y %H:%M")
+
+    story = []
+
+    header_table = Table(
+        [[
+            [Paragraph(escaped_store, title_style)],
+            [
+                Paragraph("LEMBRETE DE ACESSO", doc_title_style),
+                Paragraph(f"Emitido em: {issued_at}", date_style),
+            ],
+        ]],
+        colWidths=[110 * mm, 70 * mm],
+    )
+    header_table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    story.append(header_table)
+    story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#2d5a27"), spaceBefore=4, spaceAfter=12))
+
+    greeting = f"Olá, <b>{escaped_name}</b>!" if escaped_name else "Olá!"
+    story.append(Paragraph(greeting, body_style))
+    story.append(Spacer(1, 6))
+    story.append(
+        Paragraph(
+            f"Apenas para lembrar que o seu acesso na <b>{escaped_store}</b> é feito com o e-mail abaixo:",
+            body_style,
+        )
+    )
+    story.append(Spacer(1, 8))
+
+    email_box = Table(
+        [[[
+            Paragraph("E-MAIL DE ACESSO", box_label_style),
+            Spacer(1, 2),
+            Paragraph(escaped_email, box_value_style),
+        ]]],
+        colWidths=[180 * mm],
+    )
+    email_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f0fdf4")),
+        ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#bbf7d0")),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+    ]))
+    story.append(email_box)
+    story.append(Spacer(1, 10))
+
+    story.append(
+        Paragraph(
+            "Caso você tenha esquecido sua senha, acesse o link abaixo para definir uma nova senha. "
+            "Assim que você preencher sua nova senha, o login na sua conta será feito automaticamente:",
+            body_style,
+        )
+    )
+    story.append(Spacer(1, 8))
+
+    link_box = Table(
+        [[[
+            Paragraph("<b>LINK PARA REDEFINIR SENHA E ENTRAR</b>", box_label_style),
+            Spacer(1, 4),
+            Paragraph(
+                f'<a href="{escaped_link_attr}" color="#2d5a27"><u>{escaped_link_text}</u></a>',
+                link_style,
+            ),
+            Spacer(1, 4),
+            Paragraph("Link pessoal, de uso único e válido por 7 dias.", note_style),
+        ]]],
+        colWidths=[180 * mm],
+    )
+    link_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f8fafc")),
+        ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#cbd5e1")),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+    ]))
+    story.append(link_box)
+    story.append(Spacer(1, 14))
+
+    if orders:
+        story.append(Paragraph(f"SEUS PRODUTOS E PEDIDOS NA {escaped_store}", section_heading_style))
+        story.append(
+            Paragraph(
+                "Produtos comprados, enviados ou entregues vinculados à sua conta:",
+                note_style,
+            )
+        )
+        story.append(Spacer(1, 8))
+
+        for order in orders:
+            order_id = xml_escape(str(order.get("id", "")))
+            date_str = xml_escape(str(order.get("date_str") or "-"))
+            status_label = xml_escape(str(order.get("status_label") or "Comprado"))
+            tracking_code = (order.get("tracking_code") or "").strip()
+
+            header_text = f"Pedido #{order_id}  |  Data: {date_str}  |  Status: {status_label}"
+            if tracking_code:
+                header_text += f"  |  Rastreio: {xml_escape(tracking_code)}"
+
+            order_banner = Table(
+                [[Paragraph(header_text, order_header_style)]],
+                colWidths=[180 * mm],
+            )
+            order_banner.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f1f5f9")),
+                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ]))
+            story.append(order_banner)
+
+            table_data = [[
+                Paragraph("<b>PRODUTO</b>", table_header_style),
+                Paragraph("<b>QTD</b>", table_header_center_style),
+                Paragraph("<b>VALOR UNIT.</b>", table_header_right_style),
+                Paragraph("<b>SUBTOTAL</b>", table_header_right_style),
+            ]]
+
+            items = order.get("items") or []
+            if items:
+                for item in items:
+                    p_name = xml_escape(str(item.get("name") or "Produto ECOSOPIS"))
+                    try:
+                        qty = int(item.get("quantity") or 1)
+                    except (TypeError, ValueError):
+                        qty = 1
+                    try:
+                        price = float(item.get("price") or 0.0)
+                    except (TypeError, ValueError):
+                        price = 0.0
+                    subtotal = price * qty
+                    table_data.append([
+                        Paragraph(p_name, table_body_style),
+                        Paragraph(str(qty), table_body_center_style),
+                        Paragraph(_pdf_brl(price), table_body_right_style),
+                        Paragraph(_pdf_brl(subtotal), table_body_right_style),
+                    ])
+            else:
+                table_data.append([
+                    Paragraph("Itens do pedido registrados na conta.", table_body_style),
+                    Paragraph("-", table_body_center_style),
+                    Paragraph("-", table_body_right_style),
+                    Paragraph("-", table_body_right_style),
+                ])
+
+            items_table = Table(table_data, colWidths=[105 * mm, 15 * mm, 30 * mm, 30 * mm])
+            items_table.setStyle(TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2d5a27")),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+                ("LINEBELOW", (0, 1), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+            ]))
+            story.append(items_table)
+            story.append(Spacer(1, 4))
+            story.append(Paragraph(f"Total do Pedido: {_pdf_brl(order.get('total', 0.0))}", total_style))
+            story.append(Spacer(1, 10))
+
+    story.append(Spacer(1, 12))
+    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#cbd5e1"), spaceBefore=6, spaceAfter=8))
+    story.append(Paragraph(f"Equipe {escaped_store} - Cosméticos Naturais e Veganos", footer_style))
+
     doc.build(story)
     pdf_bytes = buffer.getvalue()
     buffer.close()

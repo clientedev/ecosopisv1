@@ -3,13 +3,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "../dashboard.module.css";
-import { Mail, Upload, X, Send, Loader2 } from "lucide-react";
+import { Mail, Upload, X, Send, Loader2, KeyRound } from "lucide-react";
 
 import AdminSidebar from "@/components/AdminSidebar/AdminSidebar";
 import AdminLayout from "@/components/AdminLayout/AdminLayout";
+import AccessReminderModal from "./AccessReminderModal";
 
 export default function UserManagement() {
     const [users, setUsers] = useState<any[]>([]);
+    const [reminderUser, setReminderUser] = useState<any | null>(null);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
     
@@ -427,6 +429,25 @@ export default function UserManagement() {
                                     <td data-label="Data Cadastro">{new Date(user.created_at).toLocaleDateString('pt-BR')}</td>
                                     <td data-label="Ações">
                                         <div className={styles.actions}>
+                                            {user.email && (
+                                                <button
+                                                    type="button"
+                                                    className={styles.editBtn}
+                                                    onClick={() => setReminderUser(user)}
+                                                    style={{
+                                                        backgroundColor: '#f0fdf4',
+                                                        color: '#166534',
+                                                        borderColor: '#bbf7d0',
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        gap: '5px'
+                                                    }}
+                                                    title="Visualizar prévia, emitir PDF ou enviar lembrete de acesso e pedidos"
+                                                >
+                                                    <KeyRound size={14} />
+                                                    Lembrete de Acesso
+                                                </button>
+                                            )}
                                             {user.role !== 'admin' && (
                                                 <button
                                                     className={styles.editBtn}
@@ -450,6 +471,7 @@ export default function UserManagement() {
                     </table>
                 </div>
             </main>
+            <AccessReminderModal user={reminderUser} onClose={() => setReminderUser(null)} />
         </AdminLayout>
     );
 }

@@ -1,3 +1,4 @@
+import html as html_lib
 import resend
 import os
 from typing import List, Dict, Any, Optional
@@ -622,4 +623,186 @@ def send_guest_order_existing_account_verification_email(
         </div>
     </div>
     """
+    return send_email(email, subject, html)
+
+
+def _format_brl(value: Any) -> str:
+    try:
+        num = float(value or 0.0)
+    except (TypeError, ValueError):
+        num = 0.0
+    return f"R$ {num:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def build_access_reminder_email(
+    email: str,
+    customer_name: Optional[str],
+    reset_link: str,
+    orders: List[Dict[str, Any]],
+) -> tuple[str, str]:
+    """Constrói assunto e HTML do e-mail de lembrete de acesso com link de redefinição e pedidos."""
+    safe_store = html_lib.escape(STORE_NAME or "ECOSOPIS")
+    clean_name = (customer_name or "").strip()
+    greeting_html = (
+        f"Olá, <strong>{html_lib.escape(clean_name)}</strong>!"
+        if clean_name
+        else "Olá!"
+    )
+    safe_email = html_lib.escape((email or "").strip())
+    safe_link = html_lib.escape(reset_link, quote=True)
+
+    subject = f"🌿 Seu acesso na {STORE_NAME}"
+
+    orders_section = ""
+    if orders:
+        order_cards = []
+        for order in orders:
+            order_id = order.get("id", "")
+            date_str = html_lib.escape(str(order.get("date_str") or ""))
+            status_label = html_lib.escape(str(order.get("status_label") or "Comprado"))
+            status_color = html_lib.escape(str(order.get("status_color") or "#2d5a27"), quote=True)
+            tracking_code = (order.get("tracking_code") or "").strip()
+            items = order.get("items") or []
+
+            items_rows = ""
+            for item in items:
+                item_name = html_lib.escape(str(item.get("name") or "Produto ECOSOPIS"))
+                try:
+                    qty = int(item.get("quantity") or 1)
+                except (TypeError, ValueError):
+                    qty = 1
+                try:
+                    unit_price = float(item.get("price") or 0.0)
+                except (TypeError, ValueError):
+                    unit_price = 0.0
+                subtotal = unit_price * qty
+                items_rows += f"""
+                <tr>
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 0.88rem;">
+                        {qty}x {item_name}
+                    </td>
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #64748b; text-align: right; font-size: 0.85rem; white-space: nowrap;">
+                        {_format_brl(unit_price)}
+                    </td>
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #1e293b; text-align: right; font-weight: 600; font-size: 0.88rem; white-space: nowrap;">
+                        {_format_brl(subtotal)}
+                    </td>
+                </tr>
+                """
+
+            if not items_rows:
+                items_rows = """
+                <tr>
+                    <td colspan="3" style="padding: 8px 10px; color: #64748b; font-size: 0.85rem;">
+                        Itens do pedido registrados na sua conta.
+                    </td>
+                </tr>
+                """
+
+            tracking_html = ""
+            if tracking_code:
+                safe_tracking = html_lib.escape(tracking_code)
+                safe_tracking_url = html_lib.escape(
+                    f"https://melhorrastreio.com.br/rastreio/{tracking_code}", quote=True
+                )
+                tracking_html = f"""
+                <div style="margin-top: 10px; padding: 8px 12px; background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; font-size: 0.82rem; color: #1e3a8a;">
+                    <strong>Rastreio:</strong> <span style="font-family: monospace; font-weight: 700;">{safe_tracking}</span>
+                    &nbsp;•&nbsp;
+                    <a href="{safe_tracking_url}" style="color: #2563eb; font-weight: 600; text-decoration: none;">Acompanhar entrega</a>
+                </div>
+                """
+
+            date_part = f" &bull; {date_str}" if date_str else ""
+            order_total = _format_brl(order.get("total", 0.0))
+
+            order_cards.append(f"""
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 14px; background-color: #ffffff;">
+                <div style="background-color: #f8fafc; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 700; color: #1e293b; font-size: 0.92rem;">
+                        Pedido #{html_lib.escape(str(order_id))}<span style="font-weight: 400; color: #64748b; font-size: 0.82rem;">{date_part}</span>
+                    </span>
+                    <span style="background-color: {status_color}; color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">
+                        {status_label}
+                    </span>
+                </div>
+                <div style="padding: 10px 14px 12px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid #e2e8f0; text-align: left;">
+                                <th style="padding: 6px 10px; font-size: 0.74rem; color: #64748b; text-transform: uppercase;">Produto</th>
+                                <th style="padding: 6px 10px; font-size: 0.74rem; color: #64748b; text-transform: uppercase; text-align: right;">Unit.</th>
+                                <th style="padding: 6px 10px; font-size: 0.74rem; color: #64748b; text-transform: uppercase; text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {items_rows}
+                        </tbody>
+                    </table>
+                    <div style="text-align: right; margin-top: 10px; font-size: 0.92rem; color: #1e293b;">
+                        <strong>Total do Pedido: <span style="color: #2d5a27;">{order_total}</span></strong>
+                    </div>
+                    {tracking_html}
+                </div>
+            </div>
+            """)
+
+        orders_section = f"""
+        <div style="margin-top: 26px; padding-top: 22px; border-top: 1px solid #e2e8f0;">
+            <h2 style="color: #2d5a27; font-size: 1.08rem; margin: 0 0 6px;">📦 Seus pedidos na {safe_store}</h2>
+            <p style="color: #475569; font-size: 0.88rem; margin: 0 0 14px; line-height: 1.5;">
+                Confira abaixo os produtos comprados, enviados ou entregues na sua conta:
+            </p>
+            {''.join(order_cards)}
+        </div>
+        """
+
+    html = f"""
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 620px; margin: auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background-color: #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.04);">
+        <div style="background-color: #2d5a27; color: #ffffff; padding: 24px; text-align: center;">
+            <h1 style="margin: 0; font-size: 1.45rem; letter-spacing: 0.5px;">🌿 {safe_store}</h1>
+            <p style="margin: 6px 0 0; opacity: 0.9; font-size: 0.88rem;">Lembrete de Acesso à Sua Conta</p>
+        </div>
+        <div style="padding: 28px 24px; color: #1e293b; line-height: 1.65;">
+            <p style="margin-top: 0; font-size: 1rem;">{greeting_html}</p>
+            <p style="color: #334155; font-size: 0.96rem;">
+                Apenas para lembrar que o seu acesso na <strong>{safe_store}</strong> é feito com o e-mail:
+            </p>
+            <div style="background-color: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px; padding: 14px 16px; text-align: center; margin: 16px 0 20px;">
+                <span style="display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #15803d; font-weight: 700; margin-bottom: 4px;">E-mail de acesso</span>
+                <strong style="font-size: 1.05rem; color: #14532d; word-break: break-all;">{safe_email}</strong>
+            </div>
+            <p style="color: #334155; font-size: 0.95rem;">
+                Caso você tenha esquecido sua senha, clique no botão abaixo para redefini-la. Assim que você preencher sua nova senha, entrará automaticamente na sua conta:
+            </p>
+            <div style="text-align: center; margin: 24px 0 18px;">
+                <a href="{safe_link}" style="background-color: #2d5a27; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 0.98rem; display: inline-block;">
+                    Redefinir minha senha e entrar
+                </a>
+            </div>
+            <p style="color: #64748b; font-size: 0.82rem; line-height: 1.5; margin: 0 0 8px;">
+                Se o botão não funcionar, copie e cole este link no seu navegador:<br />
+                <a href="{safe_link}" style="color: #2d5a27; word-break: break-all;">{safe_link}</a>
+            </p>
+            <p style="color: #94a3b8; font-size: 0.78rem; margin: 0;">
+                Este link é pessoal, de uso único e válido por 7 dias.
+            </p>
+            {orders_section}
+        </div>
+        <div style="background-color: #f8fafc; padding: 14px 20px; text-align: center; font-size: 0.76rem; color: #94a3b8; border-top: 1px solid #e2e8f0;">
+            Equipe {safe_store} &bull; Cosméticos Naturais e Veganos &bull; contato@ecosopis.com.br
+        </div>
+    </div>
+    """
+    return subject, html
+
+
+def send_access_reminder_email(
+    email: str,
+    customer_name: Optional[str],
+    reset_link: str,
+    orders: List[Dict[str, Any]],
+) -> bool:
+    """Envia o e-mail de lembrete de acesso com link de redefinição e lista de pedidos."""
+    subject, html = build_access_reminder_email(email, customer_name, reset_link, orders)
     return send_email(email, subject, html)

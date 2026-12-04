@@ -1,11 +1,12 @@
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, status, File, UploadFile, BackgroundTasks, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
 from app.core.database import get_db
-from app.core import security, emails
+from app.core import security, emails, pdf_service
 from app.core.upload_content_type import resolve_stored_image_content_type
 from app.models import models
 from app.schemas import schemas
@@ -225,6 +226,238 @@ async def send_custom_emails(
     )
 
     return {"message": f"Envio de e-mail iniciado para {len(recipient_emails)} destinatários em segundo plano."}
+
+
+QUALIFYING_ACCESS_ORDER_STATUSES = {
+    "paid": ("Comprado (Pago)", "#059669"),
+    "processando_envio": ("Comprado (Preparando envio)", "#0891b2"),
+    "erro_envio": ("Comprado (Preparando envio)", "#0891b2"),
+    "shipped": ("Enviado", "#2563eb"),
+    "delivered": ("Entregue", "#2d5a27"),
+}
+
+
+def _resolve_public_frontend_url(request: Request) -> str:
+    """Resolve URL pública da loja para links enviados aos clientes (evita localhost)."""
+    public_origins = ("https://www.ecosopis.com.br", "https://ecosopis.com.br")
+    origin = (request.headers.get("origin") or "").strip().rstrip("/")
+    referer = (request.headers.get("referer") or "").strip()
+
+    for candidate in (origin, referer):
+        for allowed in public_origins:
+            if candidate.startswith(allowed):
+                return allowed
+
+    env_url = (os.getenv("FRONTEND_URL") or "").strip().rstrip("/")
+    if env_url and "localhost" not in env_url and "127.0.0.1" not in env_url:
+        return env_url
+
+    return "https://www.ecosopis.com.br"
+
+
+def _ensure_access_reminder_token(user: models.User, db: Session) -> tuple[str, datetime]:
+    """Reutiliza token válido por pelo menos +24h para manter prévia, PDF e e-mail idênticos, ou gera novo token de 7 dias."""
+    now_utc = datetime.now(timezone.utc)
+    existing_token = (getattr(user, "password_reset_token", None) or "").strip()
+    existing_exp = getattr(user, "password_reset_expires", None)
+    if existing_exp is not None and existing_exp.tzinfo is None:
+        existing_exp = existing_exp.replace(tzinfo=timezone.utc)
+
+    if existing_token and existing_exp and existing_exp > (now_utc + timedelta(hours=24)):
+        return existing_token, existing_exp
+
+    token = secrets.token_urlsafe(32)
+    expires_at = now_utc + timedelta(days=7)
+    user.password_reset_token = token
+    user.password_reset_expires = expires_at
+    db.commit()
+    db.refresh(user)
+    return token, expires_at
+
+
+def _get_user_qualifying_orders(user: models.User, db: Session) -> List[Dict[str, Any]]:
+    """Lista pedidos comprados, enviados ou entregues vinculados ao usuário."""
+    email_lower = (user.email or "").strip().lower()
+    if (user.role or "client") != "admin":
+        conditions = [
+            models.Order.user_id == user.id,
+            models.Order.pending_link_user_id == user.id,
+        ]
+        if email_lower:
+            conditions.append(func.lower(models.Order.customer_email) == email_lower)
+            conditions.append(func.lower(models.Order.buyer_email) == email_lower)
+        orders_query = db.query(models.Order).filter(or_(*conditions))
+    else:
+        if email_lower:
+            orders_query = db.query(models.Order).filter(
+                or_(
+                    func.lower(models.Order.customer_email) == email_lower,
+                    func.lower(models.Order.buyer_email) == email_lower,
+                    (models.Order.user_id == user.id) & (models.Order.customer_email.is_(None)),
+                )
+            )
+        else:
+            orders_query = db.query(models.Order).filter(models.Order.user_id == user.id)
+
+    raw_orders = orders_query.order_by(models.Order.created_at.desc()).all()
+    qualifying: List[Dict[str, Any]] = []
+
+    for o in raw_orders:
+        status_key = (o.status or "").strip().lower()
+        if status_key not in QUALIFYING_ACCESS_ORDER_STATUSES:
+            continue
+
+        status_label, status_color = QUALIFYING_ACCESS_ORDER_STATUSES[status_key]
+        raw_items = o.items or []
+        if not raw_items and getattr(o, "order_items", None):
+            raw_items = [
+                {
+                    "product_name": oi.product_name,
+                    "quantity": oi.quantity,
+                    "price": oi.price,
+                }
+                for oi in o.order_items
+            ]
+
+        parsed_items: List[Dict[str, Any]] = []
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            item_name = item.get("product_name") or item.get("name") or "Produto ECOSOPIS"
+            try:
+                qty = int(item.get("quantity") or 1)
+            except (TypeError, ValueError):
+                qty = 1
+            try:
+                price = float(item.get("price") or 0.0)
+            except (TypeError, ValueError):
+                price = 0.0
+            parsed_items.append({
+                "name": str(item_name),
+                "quantity": qty,
+                "price": price,
+            })
+
+        created_at = getattr(o, "created_at", None)
+        if isinstance(created_at, datetime):
+            date_str = created_at.strftime("%d/%m/%Y")
+        elif isinstance(created_at, str) and created_at:
+            try:
+                date_str = datetime.fromisoformat(created_at.replace("Z", "+00:00")).strftime("%d/%m/%Y")
+            except Exception:
+                date_str = ""
+        else:
+            date_str = ""
+
+        qualifying.append({
+            "id": o.id,
+            "status": status_key,
+            "status_label": status_label,
+            "status_color": status_color,
+            "date_str": date_str,
+            "total": float(o.total or 0.0),
+            "tracking_code": (getattr(o, "codigo_rastreio", None) or "").strip() or None,
+            "items": parsed_items,
+        })
+
+    return qualifying
+
+
+def _build_access_reminder_data(user: models.User, db: Session, request: Request) -> Dict[str, Any]:
+    clean_email = (user.email or "").strip()
+    if not clean_email:
+        raise HTTPException(status_code=400, detail="Este usuário não possui um e-mail cadastrado.")
+
+    token, expires_at = _ensure_access_reminder_token(user, db)
+    frontend_url = _resolve_public_frontend_url(request)
+    reset_link = f"{frontend_url}/redefinir-senha?token={token}"
+    orders = _get_user_qualifying_orders(user, db)
+    subject, html = emails.build_access_reminder_email(
+        email=clean_email,
+        customer_name=user.full_name,
+        reset_link=reset_link,
+        orders=orders,
+    )
+
+    return {
+        "user_id": user.id,
+        "customer_name": (user.full_name or "").strip(),
+        "email": clean_email,
+        "subject": subject,
+        "reset_link": reset_link,
+        "expires_at": expires_at.isoformat(),
+        "orders": orders,
+        "orders_count": len(orders),
+        "html": html,
+    }
+
+
+@router.post("/users/{user_id}/access-reminder/preview")
+def preview_user_access_reminder(
+    user_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_admin: models.User = Depends(get_current_admin),
+):
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+    return _build_access_reminder_data(user, db, request)
+
+
+@router.post("/users/{user_id}/access-reminder/send")
+def send_user_access_reminder(
+    user_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_admin: models.User = Depends(get_current_admin),
+):
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+
+    data = _build_access_reminder_data(user, db, request)
+    sent = emails.send_email(data["email"], data["subject"], data["html"])
+    if not sent:
+        raise HTTPException(
+            status_code=500,
+            detail="Falha ao enviar o e-mail. Verifique a configuração do serviço de e-mail.",
+        )
+
+    return {
+        "success": True,
+        "message": f"E-mail de lembrete de acesso enviado para {data['email']}!",
+        "email": data["email"],
+        "orders_count": data["orders_count"],
+    }
+
+
+@router.post("/users/{user_id}/access-reminder/pdf")
+def download_user_access_reminder_pdf(
+    user_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_admin: models.User = Depends(get_current_admin),
+):
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+
+    data = _build_access_reminder_data(user, db, request)
+    try:
+        pdf_bytes = pdf_service.generate_user_access_reminder_pdf(data)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="acesso-ecosopis-{user.id}.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
+
 
 def _serialize_user_profile(user: models.User, db: Session) -> dict:
     """Safely serialize user profile, addresses, and orders without ORM validation traps."""
@@ -587,6 +820,8 @@ def reset_password(reset_data: schemas.ResetPassword, db: Session = Depends(get_
         "access_token": access_token,
         "token_type": "bearer",
         "role": user.role,
+        "email": user.email,
+        "full_name": user.full_name,
         "is_activation": is_activation,
     }
 
