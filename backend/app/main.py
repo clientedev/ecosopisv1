@@ -45,6 +45,7 @@ def _apply_startup_migrations():
         ("cart_json",                "TEXT"),
         ("cart_updated_at",          "TIMESTAMP WITH TIME ZONE"),
         ("can_post_news",            "BOOLEAN DEFAULT FALSE"),
+        ("is_reseller",              "BOOLEAN DEFAULT FALSE"),
         ("total_compras",            "INTEGER DEFAULT 0"),
         ("scratch_used",             "BOOLEAN DEFAULT FALSE"),
         ("scratch_last_used_at",     "TIMESTAMP WITH TIME ZONE"),

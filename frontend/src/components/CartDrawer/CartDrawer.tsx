@@ -7,7 +7,7 @@ import styles from "./CartDrawer.module.css";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Truck, CheckCircle2 } from "lucide-react";
 
 export default function CartDrawer() {
-    const { cart, isCartOpen, closeCart, removeFromCart, updateQuantity, cartCount, cartTotal, isWholesaleUnlocked } = useCart();
+    const { cart, isCartOpen, closeCart, removeFromCart, updateQuantity, cartCount, cartTotal, isWholesaleUnlocked, isReseller } = useCart();
 
     const freeShippingThreshold = 150;
     const remainingForFreeShipping = freeShippingThreshold - cartTotal;
@@ -75,7 +75,7 @@ export default function CartDrawer() {
                     ) : (
                         <div className={styles.itemList}>
                             {cart.map((item, idx) => {
-                                const isItemDiscounted = isWholesaleUnlocked;
+                                const isItemDiscounted = (item.isWholesale || isReseller) && isWholesaleUnlocked;
                                 const itemPrice = isItemDiscounted ? item.price * 0.65 : (item.price || 0);
                                 return (
                                     <div key={`${item.id}-${idx}`} className={styles.cartItem}>
@@ -101,7 +101,7 @@ export default function CartDrawer() {
                                                 </button>
                                             </div>
 
-                                            {(item.isWholesale || isWholesaleUnlocked) && (
+                                            {(item.isWholesale || isReseller) && (
                                                 <span className={styles.wholesaleItemBadge}>
                                                     {isWholesaleUnlocked ? "Atacado • 35% OFF" : "Item em Atacado"}
                                                 </span>

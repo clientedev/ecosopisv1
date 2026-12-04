@@ -497,12 +497,13 @@ function buildProductExplanationMessage(product: CatalogProduct): string {
  */
 export function calculateCartTotals(cart: CommerceCartItem[]) {
   const wholesaleCount = cart
+    .filter(i => i.isWholesale)
     .reduce((acc, i) => acc + i.quantity, 0);
   const isWholesaleUnlocked = wholesaleCount >= 10;
 
   let subtotal = 0;
   for (const item of cart) {
-    const unitPrice = isWholesaleUnlocked
+    const unitPrice = isWholesaleUnlocked && item.isWholesale
       ? Math.round(item.price * 0.65 * 100) / 100
       : item.price;
     subtotal += unitPrice * item.quantity;
@@ -518,7 +519,7 @@ function buildCartSummaryText(cart: CommerceCartItem[]): string {
   const { subtotal, isWholesaleUnlocked } = calculateCartTotals(cart);
   let text = `🛒 *Resumo do seu Pedido:*\n`;
   cart.forEach((item, i) => {
-    const unitPrice = isWholesaleUnlocked
+    const unitPrice = isWholesaleUnlocked && item.isWholesale
       ? Math.round(item.price * 0.65 * 100) / 100
       : item.price;
     text += `• ${item.quantity}x ${item.name} — *${formatBRL(unitPrice * item.quantity)}*\n`;
@@ -686,7 +687,7 @@ async function calculateShippingForWhatsApp(
         unitWeight = 0.3;
       }
       const unitPrice =
-        isWholesaleUnlocked
+        isWholesaleUnlocked && item.isWholesale
           ? Math.round(item.price * 0.65 * 100) / 100
           : item.price;
       return {

@@ -78,6 +78,25 @@ export default function UserManagement() {
         }
     };
 
+    const handleToggleReseller = async (userId: number) => {
+        try {
+            const token = localStorage.getItem("token");
+            const res = await fetch(`/api/auth/users/${userId}/reseller`, {
+                method: "POST",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, is_reseller: data.is_reseller } : u));
+            } else {
+                const error = await res.json().catch(() => ({}));
+                alert(error.detail || "Erro ao alterar revendedor");
+            }
+        } catch (error) {
+            console.error("Error toggling reseller:", error);
+        }
+    };
+
     const handleDeleteUser = async (userId: number) => {
         if (!confirm("Tem certeza que deseja remover este usuário?")) return;
 
@@ -425,6 +444,14 @@ export default function UserManagement() {
                                         <span className={`${styles.stockBadge} ${user.role === 'admin' ? styles.stockOk : styles.editBtn}`}>
                                             {user.role}
                                         </span>
+                                        {user.is_reseller && (
+                                            <span
+                                                className={`${styles.stockBadge} ${styles.stockOk}`}
+                                                style={{ marginLeft: 6, background: '#fef3c7', color: '#92400e' }}
+                                            >
+                                                Revendedor
+                                            </span>
+                                        )}
                                     </td>
                                     <td data-label="Data Cadastro">{new Date(user.created_at).toLocaleDateString('pt-BR')}</td>
                                     <td data-label="Ações">
@@ -448,6 +475,17 @@ export default function UserManagement() {
                                                     Lembrete de Acesso
                                                 </button>
                                             )}
+                                            <button
+                                                type="button"
+                                                className={styles.editBtn}
+                                                onClick={() => handleToggleReseller(user.id)}
+                                                style={user.is_reseller
+                                                    ? { backgroundColor: '#fef3c7', color: '#92400e', borderColor: '#fde68a' }
+                                                    : { backgroundColor: '#fff', color: '#92400e', borderColor: '#fde68a' }}
+                                                title="Revendedor: 10+ unidades de qualquer produto no carrinho = 35% OFF em tudo"
+                                            >
+                                                {user.is_reseller ? 'Remover revendedor' : 'Marcar revendedor'}
+                                            </button>
                                             {user.role !== 'admin' && (
                                                 <button
                                                     className={styles.editBtn}

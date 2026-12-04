@@ -12,6 +12,7 @@ interface User {
   google_id?: string;
   role: string;
   can_post_news?: boolean;
+  is_reseller?: boolean;
   scratch_used?: boolean;
   scratch_reward_id?: number;
   addresses?: any[];

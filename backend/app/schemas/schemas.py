@@ -33,6 +33,7 @@ class UserResponse(UserBase):
     role: str
     is_verified: bool = False
     can_post_news: Optional[bool] = False
+    is_reseller: Optional[bool] = False
     total_compras: Optional[int] = 0
     scratch_used: Optional[bool] = False  # deprecated - kept for legacy UI compat
     scratch_last_used_at: Optional[datetime] = None

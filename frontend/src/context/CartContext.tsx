@@ -27,6 +27,7 @@ interface CartContextType {
     cartTotal: number;
     wholesaleTotalRaw: number; // Sum of original prices before wholesale discount
     isWholesaleUnlocked: boolean;
+    isReseller: boolean;
     isCartOpen: boolean;
     setIsCartOpen: (open: boolean) => void;
     openCart: () => void;
@@ -223,11 +224,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
     const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
     
-    const wholesaleItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+    const isReseller = !!user?.is_reseller;
+    const wholesaleItemsCount = cart.filter(item => item.isWholesale || isReseller).reduce((acc, item) => acc + item.quantity, 0);
     const isWholesaleUnlocked = wholesaleItemsCount >= 10;
     
     const cartTotal = cart.reduce((acc, item) => {
-        const isItemDiscounted = isWholesaleUnlocked;
+        const isItemDiscounted = (item.isWholesale || isReseller) && isWholesaleUnlocked;
         const itemPrice = isItemDiscounted ? item.price * 0.65 : item.price;
         return acc + (itemPrice * item.quantity);
     }, 0);
@@ -248,6 +250,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             cartTotal,
             wholesaleTotalRaw,
             isWholesaleUnlocked,
+            isReseller,
             isCartOpen,
             setIsCartOpen,
             openCart,

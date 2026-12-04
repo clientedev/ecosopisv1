@@ -144,6 +144,8 @@ def mk_user(email, role="client", cpf=None):
 ADMIN, H_ADMIN = mk_user("admin@eco.com", "admin")
 ALICE, H_ALICE = mk_user("alice@eco.com", cpf="52998224725")
 BOB, H_BOB = mk_user("bob@eco.com", cpf="11144477735")
+REV, H_REV = mk_user("rev@eco.com")
+REV.is_reseller = True; db.commit()
 db.add(models.Coupon(code="DEZ", discount_type="percentage", discount_value=10, is_active=True, usage_count=0, usage_limit=1))
 db.commit()
 
@@ -217,13 +219,18 @@ r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE, json=pa
 check("quantidade negativa → 400", r.status_code == 400, r.text[:120])
 r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE,
                 json=payload([item(P_SOAP, 10, price=22.0, name="Sabonete Argila (Atacado)")], shipping=0, service=31))
-check("10 unidades de produto comum → 35% OFF em tudo (10 × 40 × 0,65 = 260 + frete grátis)", r.status_code == 200 and abs(r.json()["total"] - 260.0) < 0.01, r.text[:150])
-r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE,
-                json=payload([item(P_SOAP, 9, price=0.01, name="Sabonete (Atacado)")], shipping=0, service=31))
-check("9 unidades (mesmo com '(Atacado)' falso no nome) → preço cheio (9 × 40 = 360)", r.status_code == 200 and abs(r.json()["total"] - 360.0) < 0.01, r.text[:150])
+check("'(Atacado)' falso num produto comum → preço normal (400,00 + frete grátis)", r.status_code == 200 and abs(r.json()["total"] - 400.0) < 0.01, r.text[:150])
 r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE,
                 json=payload([item(P_WHOLE, 10, price=11.0, name="Sabonete Atacado (Atacado)")], shipping=18.40))
 check("atacado legítimo (10 un × 20 × 0,65 = 130 + 18,40)", r.status_code == 200 and abs(r.json()["total"] - 148.40) < 0.01, r.text[:150])
+
+r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE, json=payload([item(P_SOAP, 10, price=26.0)], shipping=0, service=31))
+check("cliente comum: 10 unidades de produto comum → SEM desconto (10 × 40 = 400)", r.status_code == 200 and abs(r.json()["total"] - 400.0) < 0.01, r.text[:150])
+r = client.post("/api/payment/process-transparent-pix", headers=H_REV, json=payload([item(P_SOAP, 6, price=26.0), item(P_SERUM, 4, price=0.01)], shipping=0, service=31))
+tot = round(6 * 40 * 0.65 + 4 * float(P_SERUM.price) * 0.65, 2)
+check(f"revendedor: 10 unidades misturadas → 35% OFF em tudo ({tot})", r.status_code == 200 and abs(r.json()["total"] - tot) < 0.01, r.text[:150])
+r = client.post("/api/payment/process-transparent-pix", headers=H_REV, json=payload([item(P_SOAP, 9)], shipping=0, service=31))
+check("revendedor com 9 unidades → preço cheio (360)", r.status_code == 200 and abs(r.json()["total"] - 360.0) < 0.01, r.text[:150])
 
 print("\n▶ 4. Fraude: quitar pedido caro com pagamento de outro pedido")
 r = client.post("/api/payment/process-transparent-pix", headers=H_BOB,

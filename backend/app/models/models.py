@@ -47,6 +47,7 @@ class User(Base):
     full_name = Column(String)
     role = Column(String, default="client") # admin, client
     can_post_news = Column(Boolean, default=False)  # can post to blog/news
+    is_reseller = Column(Boolean, default=False)  # revendedor: 10+ unidades de qualquer produto = 35% OFF
     
     # Google OAuth & Auth Provider
     google_id = Column(String, unique=True, index=True, nullable=True)

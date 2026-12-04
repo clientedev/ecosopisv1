@@ -46,7 +46,7 @@ import { trackInitiateCheckout, setMetaIdentity } from "@/lib/metaPixel";
 import { useLoading } from "@/context/LoadingContext";
 
 export default function CarrinhoPage() {
-    const { cart, updateQuantity, removeFromCart, cartTotal: subtotal, isWholesaleUnlocked, clearCart } = useCart();
+    const { cart, updateQuantity, removeFromCart, cartTotal: subtotal, isWholesaleUnlocked, isReseller, clearCart } = useCart();
     const { user, token, refreshProfile } = useAuth();
     const [step, setStep] = useState<"cart" | "address" | "payment">("cart");
     const [loading, setLoading] = useState(false);
@@ -302,7 +302,7 @@ export default function CarrinhoPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [step, cart.length]);
     const isWholesaleEligible = isWholesaleUnlocked;
-    const wholesaleCount = cart.reduce((acc, i) => acc + i.quantity, 0);
+    const wholesaleCount = cart.filter(i => i.isWholesale || isReseller).reduce((acc, i) => acc + i.quantity, 0);
 
     // ── Load roulette coupon from localStorage on mount + on event ──
     useEffect(() => {
@@ -716,7 +716,7 @@ export default function CarrinhoPage() {
                 headers,
                 body: JSON.stringify({
                     items: cart.map(i => {
-                        const isItemDiscounted = isWholesaleEligible;
+                        const isItemDiscounted = (i.isWholesale || isReseller) && isWholesaleEligible;
                         const finalPrice = isItemDiscounted ? i.price * 0.65 : i.price;
                         return {
                             product_id: i.id,
@@ -821,7 +821,7 @@ export default function CarrinhoPage() {
 
     const orderDataForPayment = {
         items: cart.map(i => {
-            const isItemDiscounted = isWholesaleEligible;
+            const isItemDiscounted = (i.isWholesale || isReseller) && isWholesaleEligible;
             const finalPrice = isItemDiscounted ? i.price * 0.65 : i.price;
             return {
                 id: i.id,
@@ -1064,7 +1064,7 @@ export default function CarrinhoPage() {
                                 <div className={styles.wholesaleAlertBox}>
                                     <span className={styles.wholesaleAlertTag}>🔥 LOTE DE FÁBRICA ATIVADO</span>
                                     <p className={styles.wholesaleAlertText}>
-                                        Você garantiu <strong>35% de desconto de atacado</strong> em todos os itens do carrinho.
+                                        Você garantiu <strong>35% de desconto de atacado</strong> nos itens de atacado.
                                     </p>
                                 </div>
                             )}
@@ -1072,7 +1072,7 @@ export default function CarrinhoPage() {
                                 <div className={styles.wholesalePendingBox}>
                                     <span className={styles.wholesalePendingTag}>⚡ OPORTUNIDADE DE ATACADO</span>
                                     <p className={styles.wholesalePendingText}>
-                                        Faltam <strong>{10 - wholesaleCount} produtos</strong> para ativar <strong>35% OFF</strong> direto de fábrica.
+                                        Faltam <strong>{10 - wholesaleCount} produtos</strong> de atacado para ativar <strong>35% OFF</strong> direto de fábrica.
                                     </p>
                                 </div>
                             )}
@@ -1092,7 +1092,7 @@ export default function CarrinhoPage() {
                                                 <Trash2 size={18} />
                                             </button>
                                         </div>
-                                        {(item.isWholesale || isWholesaleEligible) && (
+                                        {(item.isWholesale || isReseller) && (
                                             <span className={styles.wholesaleBadgeSmall}>
                                                 {isWholesaleEligible ? "ATACADO • 35% OFF" : "ATACADO (MÍN. 10)"}
                                             </span>
@@ -1100,7 +1100,7 @@ export default function CarrinhoPage() {
                                         
                                         <div className={styles.mobileProductBottom}>
                                             <div className={styles.mobilePrices}>
-                                                {isWholesaleEligible ? (
+                                                {(item.isWholesale || isReseller) && isWholesaleEligible ? (
                                                     <>
                                                         <span className={styles.oldPriceSmall}>R$ {item.price.toFixed(2)}</span>
                                                         <span className={styles.newPriceSmall}>R$ {(item.price * 0.65).toFixed(2)}</span>
@@ -1838,7 +1838,7 @@ export default function CarrinhoPage() {
                                     <div className={styles.wholesaleAlertBox}>
                                         <span className={styles.wholesaleAlertTag}>🔥 LOTE DE FÁBRICA ATIVADO</span>
                                         <p className={styles.wholesaleAlertText}>
-                                            Você garantiu <strong>35% de desconto de atacado</strong> em todos os itens do carrinho.
+                                            Você garantiu <strong>35% de desconto de atacado</strong> nos itens de atacado.
                                         </p>
                                     </div>
                                 )}
@@ -1846,7 +1846,7 @@ export default function CarrinhoPage() {
                                     <div className={styles.wholesalePendingBox}>
                                         <span className={styles.wholesalePendingTag}>⚡ OPORTUNIDADE DE ATACADO</span>
                                         <p className={styles.wholesalePendingText}>
-                                            Faltam <strong>{10 - wholesaleCount} produtos</strong> para ativar <strong>35% OFF</strong> direto de fábrica.
+                                            Faltam <strong>{10 - wholesaleCount} produtos</strong> de atacado para ativar <strong>35% OFF</strong> direto de fábrica.
                                         </p>
                                     </div>
                                 )}
@@ -1863,14 +1863,14 @@ export default function CarrinhoPage() {
                                             <div>
                                                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                                     <h4>{item.name}</h4>
-                                                    {(item.isWholesale || isWholesaleEligible) && (
+                                                    {(item.isWholesale || isReseller) && (
                                                         <span className={styles.wholesaleBadgeSmall}>
                                                             {isWholesaleEligible ? "ATACADO • 35% OFF" : "ATACADO (MÍN. 10)"}
                                                         </span>
                                                     )}
                                                 </div>
                                                 <div className={styles.itemPrices}>
-                                                    {isWholesaleEligible ? (
+                                                    {(item.isWholesale || isReseller) && isWholesaleEligible ? (
                                                         <>
                                                             <span className={styles.oldPriceSmall}>R$ {item.price.toFixed(2)}</span>
                                                             <span className={styles.newPriceSmall}>R$ {(item.price * 0.65).toFixed(2)}</span>
@@ -2265,7 +2265,7 @@ export default function CarrinhoPage() {
                                     </h4>
                                     <div className={styles.miniItemsList}>
                                         {cart.map(item => {
-                                            const isItemDiscounted = isWholesaleEligible;
+                                            const isItemDiscounted = (item.isWholesale || isReseller) && isWholesaleEligible;
                                             const itemPrice = isItemDiscounted ? item.price * 0.65 : item.price;
                                             return (
                                                 <div key={item.id} className={styles.miniItemRow}>

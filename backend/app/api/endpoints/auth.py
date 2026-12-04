@@ -508,6 +508,7 @@ def _serialize_user_profile(user: models.User, db: Session) -> dict:
         "role": user.role or "client",
         "is_verified": bool(user.is_verified),
         "can_post_news": bool(getattr(user, "can_post_news", False)),
+        "is_reseller": bool(getattr(user, "is_reseller", False)),
         "total_compras": int(getattr(user, "total_compras", 0) or 0),
         "scratch_used": bool(getattr(user, "scratch_used", False)),
         "scratch_reward_id": getattr(user, "scratch_reward_id", None),
@@ -640,6 +641,22 @@ def toggle_blog_permission(
     db.commit()
     db.refresh(user)
     return {"user_id": user_id, "can_post_news": user.can_post_news, "email": user.email}
+
+
+@router.post("/users/{user_id}/reseller")
+def toggle_reseller(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_admin: models.User = Depends(get_current_admin)
+):
+    """Marca/desmarca o usuário como revendedor (10+ unidades de qualquer produto = 35% OFF)."""
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.is_reseller = not bool(user.is_reseller)
+    db.commit()
+    db.refresh(user)
+    return {"user_id": user_id, "is_reseller": bool(user.is_reseller), "email": user.email}
 
 
 @router.get("/users/{user_id}/blog-permission")
