@@ -250,7 +250,7 @@ export default function FinalizarCompraWhatsAppPage() {
 
   // Cálculos de Atacado (10+ itens elegíveis = 35% OFF) e Subtotal
   const wholesaleCount = useMemo(
-    () => items.filter((i) => i.isWholesale).reduce((acc, i) => acc + i.quantity, 0),
+    () => items.reduce((acc, i) => acc + i.quantity, 0),
     [items]
   );
   const isWholesaleEligible = wholesaleCount >= 10;
@@ -259,7 +259,7 @@ export default function FinalizarCompraWhatsAppPage() {
     let sum = 0;
     for (const item of items) {
       const unitPrice =
-        isWholesaleEligible && item.isWholesale
+        isWholesaleEligible
           ? Math.round(item.price * 0.65 * 100) / 100
           : item.price;
       sum += unitPrice * item.quantity;
@@ -340,7 +340,7 @@ export default function FinalizarCompraWhatsAppPage() {
               unitWeight = 0.3;
             }
             const unitPrice =
-              isWholesaleEligible && item.isWholesale
+              isWholesaleEligible
                 ? Math.round(item.price * 0.65 * 100) / 100
                 : item.price;
             return {
@@ -656,7 +656,7 @@ export default function FinalizarCompraWhatsAppPage() {
         name: item.name,
         quantity: item.quantity,
         price:
-          isWholesaleEligible && item.isWholesale
+          isWholesaleEligible
             ? Math.round(item.price * 0.65 * 100) / 100
             : item.price,
       })),
@@ -763,7 +763,7 @@ export default function FinalizarCompraWhatsAppPage() {
         body: JSON.stringify({
           order_id: orderCreated?.id || undefined,
           items: items.map((item) => {
-            const discounted = isWholesaleEligible && item.isWholesale;
+            const discounted = isWholesaleEligible;
             return {
               product_id: item.id,
               product_name: discounted ? `${item.name} (Atacado)` : item.name,
@@ -1096,7 +1096,7 @@ export default function FinalizarCompraWhatsAppPage() {
                   <div className={styles.wholesaleBanner}>
                     <span className={styles.wholesaleTag}>⚡ Oportunidade de Atacado</span>
                     <p className={styles.wholesaleText}>
-                      Adicione mais <strong>{10 - wholesaleCount} unidades</strong> elegíveis para
+                      Adicione mais <strong>{10 - wholesaleCount} unidades</strong> para
                       ativar <strong>35% OFF direto de fábrica</strong>!
                     </p>
                   </div>
@@ -1124,7 +1124,7 @@ export default function FinalizarCompraWhatsAppPage() {
                         item.image_url || catalogMatch?.image_url
                       );
                       const unitPrice =
-                        isWholesaleEligible && item.isWholesale
+                        isWholesaleEligible
                           ? Math.round(item.price * 0.65 * 100) / 100
                           : item.price;
 
@@ -1137,7 +1137,7 @@ export default function FinalizarCompraWhatsAppPage() {
                             <div className={styles.itemDetails}>
                               <div className={styles.itemTitleRow}>
                                 <h4 className={styles.itemName}>{item.name}</h4>
-                                {item.isWholesale && (
+                                {(item.isWholesale || isWholesaleEligible) && (
                                   <span
                                     className={`${styles.wholesaleBadge} ${isWholesaleEligible ? styles.wholesaleBadgeUnlocked : ""
                                       }`}
@@ -1147,7 +1147,7 @@ export default function FinalizarCompraWhatsAppPage() {
                                 )}
                               </div>
                               <div className={styles.itemPriceRow}>
-                                {isWholesaleEligible && item.isWholesale ? (
+                                {isWholesaleEligible ? (
                                   <>
                                     <span className={styles.unitPriceOld}>
                                       R$ {item.price.toFixed(2).replace(".", ",")}
@@ -1736,12 +1736,12 @@ export default function FinalizarCompraWhatsAppPage() {
                               product_id: item.id,
                               name: item.name,
                               product_name:
-                                isWholesaleEligible && item.isWholesale
+                                isWholesaleEligible
                                   ? `${item.name} (Atacado)`
                                   : item.name,
                               quantity: item.quantity,
                               price:
-                                isWholesaleEligible && item.isWholesale
+                                isWholesaleEligible
                                   ? Math.round(item.price * 0.65 * 100) / 100
                                   : item.price,
                             })),

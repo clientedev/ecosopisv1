@@ -223,11 +223,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
     const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
     
-    const wholesaleItemsCount = cart.filter(item => item.isWholesale).reduce((acc, item) => acc + item.quantity, 0);
+    const wholesaleItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
     const isWholesaleUnlocked = wholesaleItemsCount >= 10;
     
     const cartTotal = cart.reduce((acc, item) => {
-        const isItemDiscounted = item.isWholesale && isWholesaleUnlocked;
+        const isItemDiscounted = isWholesaleUnlocked;
         const itemPrice = isItemDiscounted ? item.price * 0.65 : item.price;
         return acc + (itemPrice * item.quantity);
     }, 0);

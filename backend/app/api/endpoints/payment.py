@@ -219,24 +219,10 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
             product_cache[pid] = prod
 
     # 3. Wholesale threshold detection
-    # Wholesale (35% OFF = price * 0.65) applies ONLY to products flagged is_wholesale
-    # in the database, and only when the cart has >= 10 wholesale units
-    # (same rule as CartContext.tsx: wholesaleItemsCount >= 10). The item name sent by
-    # the browser (e.g. "(Atacado)") is never trusted to grant eligibility.
-    def _client_requested_wholesale(it, prod) -> bool:
-        if "(Atacado)" in (it.product_name or ""):
-            return True
-        try:
-            return it.price is not None and abs(float(it.price) - round(float(prod.price or 0.0) * 0.65, 2)) < 0.05
-        except (TypeError, ValueError):
-            return False
-
-    total_wholesale_quantity = sum(
-        int(it.quantity)
-        for it in data.items
-        if bool(product_cache[int(it.product_id or 0)].is_wholesale)
-        and _client_requested_wholesale(it, product_cache[int(it.product_id or 0)])
-    )
+    # Atacado (35% OFF = preço cheio * 0.65): quando o carrinho tem >= 10 unidades no total,
+    # TODOS os itens recebem o desconto (mesma regra do CartContext.tsx). A elegibilidade é
+    # calculada aqui no servidor; nome/preço enviados pelo navegador nunca concedem desconto.
+    total_wholesale_quantity = sum(int(it.quantity) for it in data.items)
     is_wholesale_unlocked = total_wholesale_quantity >= 10
     has_wholesale_items = False
 
@@ -261,11 +247,7 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
     subtotal = 0.0
     for item in data.items:
         prod = product_cache[int(item.product_id or 0)]
-        is_item_wholesale = (
-            is_wholesale_unlocked
-            and bool(prod.is_wholesale)
-            and _client_requested_wholesale(item, prod)
-        )
+        is_item_wholesale = is_wholesale_unlocked
 
         if is_item_wholesale:
             has_wholesale_items = True
