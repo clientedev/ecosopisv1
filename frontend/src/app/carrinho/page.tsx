@@ -720,7 +720,8 @@ export default function CarrinhoPage() {
                         const finalPrice = isItemDiscounted ? i.price * 0.65 : i.price;
                         return {
                             product_id: i.id,
-                            product_name: isItemDiscounted ? `${i.name} (Atacado)` : i.name,
+                            product_name: (isItemDiscounted ? `${i.name} (Atacado)` : i.name) + (i.kit ? ` [KIT: ${i.kit}]` : ""),
+                            ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity } : {}),
                             quantity: i.quantity,
                             price: finalPrice
                         };
@@ -826,8 +827,10 @@ export default function CarrinhoPage() {
             return {
                 id: i.id,
                 product_id: i.id,
-                name: isItemDiscounted ? `${i.name} (Atacado)` : i.name,
-                product_name: isItemDiscounted ? `${i.name} (Atacado)` : i.name,
+                ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity } : {}),
+                name: (isItemDiscounted ? `${i.name} (Atacado)` : i.name) + (i.kit ? ` [KIT: ${i.kit}]` : ""),
+                product_name: (isItemDiscounted ? `${i.name} (Atacado)` : i.name) + (i.kit ? ` [KIT: ${i.kit}]` : ""),
+                            ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity } : {}),
                 quantity: i.quantity,
                 price: finalPrice
             };
@@ -1088,6 +1091,7 @@ export default function CarrinhoPage() {
                                     <div className={styles.mobileProductDetails}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                                             <h4 className={styles.mobileProductName}>{item.name}</h4>
+                                            {item.kit && <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#b3262d' }}>🎁 {item.kit}</span>}
                                             <button className={styles.mobileProductRemove} onClick={() => removeFromCart(item.id)}>
                                                 <Trash2 size={18} />
                                             </button>

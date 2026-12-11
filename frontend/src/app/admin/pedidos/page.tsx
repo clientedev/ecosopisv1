@@ -1037,7 +1037,7 @@ export default function AdminPedidosPage() {
                                                     <div className={pedidoStyles.itemList}>
                                                         {(order.items || []).map((item: any, i: number) => (
                                                             <div key={i} className={pedidoStyles.itemRow}>
-                                                                <span>{item.quantity}x {item.product_name}</span>
+                                                                <span>{item.quantity}x {item.product_name}{item.kit_name && !String(item.product_name).includes('[KIT') ? <strong style={{ marginLeft: 6, color: '#b3262d' }}>🎁 KIT: {item.kit_name}</strong> : null}</span>
                                                                 <span style={{ fontWeight: 600 }}>R$ {(item.price * item.quantity).toFixed(2)}</span>
                                                             </div>
                                                         ))}

@@ -34,6 +34,8 @@ class CheckoutItemIn(BaseModel):
     name: Optional[str] = None
     quantity: int = 1
     price: float = 0.0
+    kit_name: Optional[str] = None  # item faz parte de um kit montado em /kits-natal
+    kit_quantity: Optional[int] = None
 
     @model_validator(mode="before")
     @classmethod

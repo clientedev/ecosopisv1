@@ -149,8 +149,12 @@ def notify_julia_new_order(order: models.Order, db: Session) -> bool:
             p_name = it.get("name") or it.get("product_name") or "Produto Ecosopis"
             qty = it.get("quantity") or 1
             price = it.get("price") or 0.0
-            items_lines.append(f"  • {qty}x {p_name} (R$ {price:.2f})")
-            
+            kit_tag = f" 🎁 [KIT: {it.get('kit_name')}]" if it.get("kit_name") else ""
+            items_lines.append(f"  • {qty}x {p_name} (R$ {price:.2f}){kit_tag}")
+        has_kit = any(isinstance(it, dict) and it.get("kit_name") for it in items_list)
+        if has_kit:
+            items_lines.append("\n🎁 *ATENÇÃO: este pedido contém KIT(s) para montar na sacolinha.*")
+
         items_text = "\n".join(items_lines) if items_lines else "  • Cosméticos Naturais Ecosopis"
 
         # Formata endereço de entrega

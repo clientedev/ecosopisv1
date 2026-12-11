@@ -14,12 +14,15 @@ interface CartItem {
     is_on_sale?: boolean;
     sale_price?: number | null;
     original_price?: number; // preço cheio (antes da promoção)
+    kit?: string; // rótulo do kit (ex.: "Kit Natal #A1B2"): o pedido é sinalizado como kit
+    kitQty?: number; // unidades desta linha que pertencem ao kit
 }
 
 interface CartContextType {
     cart: CartItem[];
     addToCart: (product: any, quantity?: number) => void;
     addWholesaleBundleToCart: (items: any[]) => void;
+    addKitToCart: (items: { product: any; quantity: number }[], kitLabel: string) => void;
     removeFromCart: (id: number) => void;
     updateQuantity: (id: number, delta: number) => void;
     clearCart: () => void;
@@ -168,6 +171,29 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         setIsCartOpen(true);
     }, [showToast]);
 
+    // Kit montado na página de kits: cada produto entra como linha normal do carrinho, marcada com o
+    // rótulo do kit. Se o produto já estava no carrinho, as quantidades somam e a linha guarda quantas
+    // unidades são do kit (kitQty).
+    const addKitToCart = useCallback((items: { product: any; quantity: number }[], kitLabel: string) => {
+        setCart((prev) => {
+            let next = [...prev];
+            for (const { product, quantity } of items) {
+                const qty = Math.max(1, quantity);
+                trackAddToCart(product, qty);
+                const idx = next.findIndex((it) => it.id === product.id && !it.isWholesale);
+                if (idx >= 0) {
+                    const it = next[idx];
+                    next[idx] = { ...it, quantity: it.quantity + qty, kit: it.kit || kitLabel, kitQty: (it.kitQty || 0) + qty };
+                } else {
+                    next.push({ ...product, quantity: qty, isWholesale: false, kit: kitLabel, kitQty: qty });
+                }
+            }
+            return next;
+        });
+        showToast(`${kitLabel} adicionado ao carrinho!`, 'success');
+        setIsCartOpen(true);
+    }, [showToast]);
+
     const addWholesaleBundleToCart = useCallback((items: any[]) => {
         setCart((prev) => {
             const wholesaleItems = items.map(item => ({
@@ -243,6 +269,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             cart, 
             addToCart, 
             addWholesaleBundleToCart,
+            addKitToCart,
             removeFromCart, 
             updateQuantity, 
             clearCart,

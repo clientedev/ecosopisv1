@@ -91,7 +91,7 @@ export default function CartDrawer() {
 
                                         <div className={styles.itemInfo}>
                                             <div className={styles.itemTopRow}>
-                                                <h5 className={styles.itemName}>{item.name}</h5>
+                                                <h5 className={styles.itemName}>{item.name}{item.kit && <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#b3262d' }}>🎁 {item.kit}</span>}</h5>
                                                 <button
                                                     className={styles.removeBtn}
                                                     onClick={() => removeFromCart(item.id)}
