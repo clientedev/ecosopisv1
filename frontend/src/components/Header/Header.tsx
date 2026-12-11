@@ -259,6 +259,7 @@ export default function Header() {
                     {/* Desktop Navigation */}
                     <nav className={styles.desktopNav}>
                         <Link href="/produtos">PRODUTOS</Link>
+                        <Link href="/kits-natal" className={styles.natalNavLink}>KITS DE NATAL</Link>
                         <Link href="/atacado" className={styles.highlightNavLink}>QUERO REVENDER</Link>
                         <Link href="/novidades">NOVIDADES</Link>
                         <Link href="/experiencias">EXPERIÊNCIAS</Link>
@@ -293,6 +294,9 @@ export default function Header() {
                                 <Link href="/produtos" className={styles.mobileNavItem} onClick={() => setIsMobileMenuOpen(false)}>
                                     <Sparkles size={20} />
                                     PRODUTOS
+                                </Link>
+                                <Link href="/kits-natal" className={`${styles.mobileNavItem} ${styles.mobileNatalLink}`} onClick={() => setIsMobileMenuOpen(false)}>
+                                    KITS DE NATAL
                                 </Link>
                                 <Link href="/atacado" className={`${styles.mobileNavItem} ${styles.mobileHighlightLink}`} onClick={() => setIsMobileMenuOpen(false)}>
                                     QUERO REVENDER

@@ -1139,3 +1139,21 @@
         gap: clamp(10px, 1.1vw, 22px);
     }
 }
+
+/* Kits de Natal: destaque sazonal no menu */
+.natalNavLink {
+    color: #a8242b !important;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+.natalNavLink::before { content: "\2726"; color: #c8952e; font-size: 0.9em; }
+.natalNavLink:hover { color: #7d1a20 !important; }
+.mobileNatalLink {
+    color: #a8242b !important;
+    font-weight: 800;
+    background: rgba(168, 36, 43, 0.07);
+    border-radius: 10px;
+}
