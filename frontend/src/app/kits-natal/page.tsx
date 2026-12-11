@@ -15,7 +15,7 @@ import {
     fits,
     recipesThatFit,
 } from "@/lib/kitRules";
-import { Gift, Minus, Plus, ShoppingBag, Check, AlertTriangle, Leaf, Sparkles, PackageCheck, Ban } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import styles from "./page.module.css";
 
 interface KitProduct {
@@ -47,6 +47,31 @@ const BAG_PRICE = 7.99; // valor adicional fixo da sacolinha (o servidor cobra n
 
 const unitPrice = (p: KitProduct) =>
     p.is_on_sale && p.sale_price && p.sale_price > 0 && p.sale_price < p.price ? Number(p.sale_price) : Number(p.price || 0);
+
+
+function Holly({ className = "" }: { className?: string }) {
+    return (
+        <svg className={`${styles.holly} ${className}`} viewBox="0 0 120 40" aria-hidden="true">
+            <path d="M60 22 C 44 4, 20 6, 10 20 C 26 30, 46 32, 60 22 Z" fill="#4f6420" />
+            <path d="M60 22 C 76 4, 100 6, 110 20 C 94 30, 74 32, 60 22 Z" fill="#6b7b2e" />
+            <circle cx="55" cy="26" r="6" fill="#b3262d" />
+            <circle cx="66" cy="27" r="6" fill="#c0302f" />
+            <circle cx="60" cy="19" r="6" fill="#a31f26" />
+        </svg>
+    );
+}
+
+function Bow() {
+    return (
+        <svg className={styles.bow} viewBox="0 0 100 70" aria-hidden="true">
+            <path d="M50 36 C 28 4, 2 8, 6 32 C 10 52, 38 46, 50 36 Z" fill="#b3262d" />
+            <path d="M50 36 C 72 4, 98 8, 94 32 C 90 52, 62 46, 50 36 Z" fill="#a31f26" />
+            <path d="M44 42 L 28 68 L 42 62 L 48 46 Z" fill="#8f1b21" />
+            <path d="M56 42 L 72 68 L 58 62 L 52 46 Z" fill="#8f1b21" />
+            <circle cx="50" cy="36" r="8" fill="#c0302f" />
+        </svg>
+    );
+}
 
 export default function KitsNatalPage() {
     const { addKitToCart } = useCart();
@@ -171,30 +196,26 @@ export default function KitsNatalPage() {
             </div>
 
             <section className={styles.hero}>
+                <div className={styles.heroSpacer} aria-hidden="true" />
                 <div className={`container ${styles.heroGrid}`}>
                     <div className={styles.heroText}>
-                        <span className={styles.eyebrow}>
-                            <Sparkles size={14} /> Natal Ecosopis Naturals
-                        </span>
+                        <p className={styles.kicker}>Natal Ecosopis</p>
                         <h1>
                             Monte seu <em>kit de Natal</em>
                         </h1>
-                        <p>
-                            Escolha os cosméticos naturais, confira se cabem na nossa sacolinha de algodão cru e leve tudo pronto para presentear.
+                        <Holly className={styles.hollyHero} />
+                        <p className={styles.lead}>
+                            Sabonetes, óleos e cremes naturais dentro da nossa sacolinha de algodão cru, com a árvore da Ecosopis
+                            estampada. Escolha o que vai dentro e a gente confere se tudo cabe direitinho.
                         </p>
-                        <a href="#montar" className={styles.cta}>
-                            <Gift size={18} /> Montar meu kit
-                        </a>
-                        <ul className={styles.heroTags}>
-                            <li><Leaf size={14} /> 100% vegano</li>
-                            <li><PackageCheck size={14} /> Sacolinha estampada</li>
-                        </ul>
+                        <a href="#montar" className={styles.cta}>Montar meu kit</a>
                     </div>
                     <div className={styles.heroImageWrap}>
                         <div className={styles.bagFrame}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src="/kits-natal/sacola-natal.jpg" alt="Sacolinha de algodão cru com a árvore de Natal Ecosopis" />
                         </div>
+                        <Bow />
                         <span className={styles.star} aria-hidden="true">★</span>
                     </div>
                 </div>
@@ -202,18 +223,19 @@ export default function KitsNatalPage() {
 
             <section className={styles.steps}>
                 <div className="container">
-                    <div className={styles.stepsGrid}>
-                        <div><b>1</b><h3>Escolha os produtos</h3><p>Sabonetes, óleos, desodorantes e cremes selecionados para a sacolinha.</p></div>
-                        <div><b>2</b><h3>Confira se cabe</h3><p>O sistema só deixa montar combinações que já testamos na sacolinha.</p></div>
-                        <div><b>3</b><h3>Adicione ao carrinho</h3><p>O pedido chega até nós identificado como kit, para montarmos com carinho.</p></div>
-                    </div>
+                    <ol className={styles.stepsList}>
+                        <li><span className={styles.bauble}>1</span><h3>Escolha os produtos</h3><p>Sabonetes, óleos, desodorantes e cremes pensados para a sacolinha.</p></li>
+                        <li><span className={`${styles.bauble} ${styles.baubleGold}`}>2</span><h3>Veja se cabe</h3><p>Só liberamos as combinações que já testamos aqui.</p></li>
+                        <li><span className={`${styles.bauble} ${styles.baubleGreen}`}>3</span><h3>Leve para o carrinho</h3><p>O pedido chega até nós marcado como kit, para montarmos com carinho.</p></li>
+                    </ol>
                 </div>
             </section>
 
             <section id="montar" className={styles.builder}>
                 <div className="container">
                     <h2 className={styles.sectionTitle}>Monte o seu kit</h2>
-                    <p className={styles.sectionSub}>Toque em + nos produtos que quer colocar na sacolinha.</p>
+                    <Holly className={styles.hollyCenter} />
+                    <p className={styles.sectionSub}>Toque em + nos produtos que você quer colocar na sacolinha.</p>
 
                     <div className={styles.builderGrid}>
                         <div>
@@ -245,10 +267,8 @@ export default function KitsNatalPage() {
                                             <div className={styles.cardImg}>
                                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                                 <img src={getImageUrl(p.image_url)} alt={p.name} loading="lazy" />
-                                                {q > 0 && <span className={styles.qtyBadge}>{q}</span>}
                                             </div>
                                             <h3>{p.name}</h3>
-                                            <span className={styles.cat}>{CATEGORY_LABEL[p.category]}</span>
                                             <div className={styles.cardFoot}>
                                                 <strong>{brl(price)}</strong>
                                                 <div className={styles.stepper}>
@@ -272,7 +292,8 @@ export default function KitsNatalPage() {
                         </div>
 
                         <aside className={styles.panel} ref={panelRef} id="sacolinha">
-                            <h3><ShoppingBag size={18} /> Sua sacolinha</h3>
+                            <span className={styles.hole} aria-hidden="true" />
+                            <h3>Sua sacolinha</h3>
                             {units === 0 ? (
                                 <p className={styles.empty}>Ainda vazia. Escolha ao menos um produto.</p>
                             ) : (
@@ -290,7 +311,6 @@ export default function KitsNatalPage() {
                                         })}
                                     </ul>
                                     <div className={`${styles.status} ${valid ? styles.ok : styles.bad}`}>
-                                        {valid ? <Check size={16} /> : <AlertTriangle size={16} />}
                                         <span>{valid ? "Cabe na sacolinha" : "Essa combinação não cabe"}</span>
                                     </div>
                                     {valid && matching.length > 0 && (
@@ -313,7 +333,7 @@ export default function KitsNatalPage() {
                                         <strong>{brl(kitTotal * kitQty + BAG_PRICE * kitQty)}</strong>
                                     </div>
                                     <button className={styles.addBtn} onClick={handleAdd} disabled={!valid}>
-                                        <Gift size={18} /> Adicionar kit ao carrinho
+                                        Adicionar kit ao carrinho
                                     </button>
                                     <button className={styles.clearBtn} onClick={() => setSel({})}>Esvaziar sacolinha</button>
                                 </>
@@ -326,25 +346,23 @@ export default function KitsNatalPage() {
             <section className={styles.rules}>
                 <div className="container">
                     <h2 className={styles.sectionTitle}>O que cabe na sacolinha</h2>
-                    <p className={styles.sectionSub}>Combinações que a equipe Ecosopis já testou na prática.</p>
-                    <div className={styles.recipeGrid}>
+                    <Holly className={styles.hollyCenter} />
+                    <p className={styles.sectionSub}>Combinações que a nossa equipe já testou na prática.</p>
+                    <ul className={styles.menu}>
                         {KIT_RECIPES.map((r) => (
-                            <div key={r.label} className={styles.recipe}><Check size={16} /> {r.label}</div>
+                            <li key={r.label}>{r.label}</li>
                         ))}
-                    </div>
-                    <div className={styles.notFit}>
-                        <Ban size={18} />
-                        <p>
-                            <b>Não cabem na sacolinha:</b> tônicos e sabonete líquido. O sabonete de açafrão vai na caixinha e ocupa mais espaço,
-                            por isso o limite de 3 por kit.
-                        </p>
-                    </div>
+                    </ul>
+                    <p className={styles.note}>
+                        Tônicos e sabonete líquido não cabem na sacolinha. O sabonete de açafrão vai na caixinha e ocupa mais espaço,
+                        por isso o limite de 3 por kit.
+                    </p>
                 </div>
             </section>
 
             {units > 0 && (
                 <a href="#sacolinha" className={styles.mobileBar}>
-                    <span><ShoppingBag size={16} /> {units} {units === 1 ? "item" : "itens"} · {brl(kitTotal * kitQty)}</span>
+                    <span>{units} {units === 1 ? "item" : "itens"} · {brl(kitTotal * kitQty + BAG_PRICE * kitQty)}</span>
                     <b className={valid ? styles.okTxt : styles.badTxt}>{valid ? "Ver sacolinha" : "Não cabe"}</b>
                 </a>
             )}
