@@ -221,15 +221,11 @@ export default function KitsNatalPage() {
                 </div>
             </section>
 
-            <section className={styles.steps}>
-                <div className="container">
-                    <ol className={styles.stepsList}>
-                        <li><span className={styles.bauble}>1</span><h3>Escolha os produtos</h3><p>Sabonetes, óleos, desodorantes e cremes pensados para a sacolinha.</p></li>
-                        <li><span className={`${styles.bauble} ${styles.baubleGold}`}>2</span><h3>Veja se cabe</h3><p>Só liberamos as combinações que já testamos aqui.</p></li>
-                        <li><span className={`${styles.bauble} ${styles.baubleGreen}`}>3</span><h3>Leve para o carrinho</h3><p>O pedido chega até nós marcado como kit, para montarmos com carinho.</p></li>
-                    </ol>
-                </div>
-            </section>
+            <div className={styles.ribbon}>
+                <p>
+                    Escolha os produtos <i>✦</i> confira se cabem na sacolinha <i>✦</i> leve o kit para o carrinho
+                </p>
+            </div>
 
             <section id="montar" className={styles.builder}>
                 <div className="container">
