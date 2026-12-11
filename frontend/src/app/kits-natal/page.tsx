@@ -8,7 +8,6 @@ import {
     CATEGORY_LABEL,
     CATEGORY_ORDER,
     KIT_CAPACITY,
-    CATEGORY_SIZE,
     usedSpace,
     KitCategory,
     KitCounts,
@@ -141,7 +140,6 @@ export default function KitsNatalPage() {
     );
     const used = usedSpace(counts);
     const left = Math.max(0, KIT_CAPACITY - used);
-    const fmt = (n: number) => String(n).replace(".", ",");
 
     const canAdd = (p: KitProduct) => fits({ ...counts, [p.category]: (counts[p.category] || 0) + 1 });
 
@@ -289,7 +287,6 @@ export default function KitsNatalPage() {
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        {!addable && <p className={styles.noFit}>Não cabe com a seleção atual</p>}
                                                     </div>
                                                 </div>
                                             </div>
@@ -318,19 +315,14 @@ export default function KitsNatalPage() {
                                             );
                                         })}
                                     </ul>
-                                    <div className={`${styles.status} ${valid ? styles.ok : styles.bad}`}>
-                                        <span>{valid ? "Cabe na sacolinha" : "Essa combinação não cabe"}</span>
+                                    <div className={styles.slots} role="img" aria-label={left > 0 ? "Ainda cabem mais itens na sacolinha" : "Sacolinha cheia"}>
+                                        {Array.from({ length: KIT_CAPACITY }).map((_, i) => (
+                                            <span key={i}><i style={{ width: `${Math.max(0, Math.min(1, used - i)) * 100}%` }} /></span>
+                                        ))}
                                     </div>
-                                    <div className={styles.meter} aria-label={`Espaço usado: ${fmt(used)} de ${KIT_CAPACITY}`}>
-                                        <div className={styles.meterBar}>
-                                            <span style={{ width: `${Math.min(100, (used / KIT_CAPACITY) * 100)}%` }} className={valid ? styles.meterOk : styles.meterBad} />
-                                        </div>
-                                        <small>
-                                            {valid ? `Espaço usado: ${fmt(used)} de ${KIT_CAPACITY}${left > 0 ? ` · sobra ${fmt(left)}` : " · sacolinha cheia"}` : `Passou ${fmt(used - KIT_CAPACITY > 0 ? used - KIT_CAPACITY : 0)} do espaço da sacolinha`}
-                                        </small>
-                                    </div>
+                                    <p className={styles.slotsText}>{left > 0 ? "Ainda cabem mais itens" : "Sacolinha cheinha, pode fechar o kit!"}</p>
                                     <div className={styles.kitQty}>
-                                        <span>Quantidade de kits iguais</span>
+                                        <span>Quantos kits iguais?</span>
                                         <div className={styles.stepper}>
                                             <button aria-label="Menos um kit" onClick={() => setKitQty((n) => Math.max(1, n - 1))} disabled={kitQty <= 1}><Minus size={16} /></button>
                                             <span>{kitQty}</span>
@@ -358,22 +350,9 @@ export default function KitsNatalPage() {
 
             <section className={styles.rules}>
                 <div className="container">
-                    <h2 className={styles.sectionTitle}>Quanto cabe na sacolinha</h2>
-                    <Holly className={styles.hollyCenter} />
-                    <p className={styles.sectionSub}>A sacolinha comporta {KIT_CAPACITY} de espaço. Cada item ocupa um pouquinho:</p>
-                    <ul className={styles.menu}>
-                        <li><span>Óleo (vegetal ou essencial)</span><b>{CATEGORY_SIZE.OLEO_VEGETAL}</b></li>
-                        <li><span>Sabonete em barra</span><b>{CATEGORY_SIZE.SABONETE_BARRA}</b></li>
-                        <li><span>Sabonete de açafrão (vai na caixinha, máx. 3)</span><b>{fmt(CATEGORY_SIZE.SABONETE_ACAFRAO)}</b></li>
-                        <li><span>Desodorante</span><b>{CATEGORY_SIZE.DESODORANTE}</b></li>
-                        <li><span>Creme facial ou creme para os pés</span><b>{CATEGORY_SIZE.CREME_FACIAL}</b></li>
-                    </ul>
-                    <p className={styles.example}>
-                        Por exemplo: 2 sabonetes de açafrão + 3 óleos · 6 óleos · desodorante + creme facial + creme para os pés ·
-                        3 sabonetes em barra + 1 de açafrão.
-                    </p>
                     <p className={styles.note}>
-                        Tônicos e sabonete líquido não cabem na sacolinha.
+                        Na sacolinha cabem uns 6 itens pequenos, como óleos e sabonetes. Desodorante, cremes e sabonete de açafrão
+                        ocupam mais espaço. Tônicos e sabonete líquido não cabem.
                     </p>
                 </div>
             </section>

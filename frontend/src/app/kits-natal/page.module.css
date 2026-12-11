@@ -159,7 +159,7 @@
 .addBtn:disabled { background: #b9a98a; border-color: #8f8060; box-shadow: 0 4px 0 #8f8060; cursor: not-allowed; }
 .clearBtn { width: 100%; margin-top: 12px; background: none; border: 0; color: var(--wood); text-decoration: underline; cursor: pointer; }
 
-.rules { padding: 56px 0 76px; background: #fbf6e9; border-top: 1px dashed #cbb98f; }
+.rules { padding: 34px 0 56px; background: #fbf6e9; border-top: 1px dashed #cbb98f; }
 .menu { list-style: none; padding: 0; margin: 0 auto 26px; max-width: 640px; display: grid; gap: 4px; }
 .menu li { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 10px 6px 10px 30px; border-bottom: 1px dotted #b9a57a; color: var(--wood); font-size: 1.02rem; }
 .menu li b { font-family: var(--font-logo), serif; color: var(--berry); }
@@ -212,3 +212,9 @@
     .lead { margin-inline: auto; }
     .holly { margin-inline: auto !important; }
 }
+
+.slots { display: flex; gap: 6px; margin-top: 10px; }
+.slots span { flex: 1; height: 16px; border-radius: 8px; background: rgba(90, 58, 34, 0.18); overflow: hidden; }
+.slots i { display: block; height: 100%; border-radius: 8px; background: var(--berry); transition: width 0.25s; }
+.slotsText { margin: 8px 0 0; text-align: center; font-size: 0.85rem; color: var(--wood); font-style: italic; }
+.note { text-align: center; }
