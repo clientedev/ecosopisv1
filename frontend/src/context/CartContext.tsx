@@ -16,13 +16,16 @@ interface CartItem {
     original_price?: number; // preço cheio (antes da promoção)
     kit?: string; // rótulo do kit (ex.: "Kit Natal #A1B2"): o pedido é sinalizado como kit
     kitQty?: number; // unidades desta linha que pertencem ao kit
+    kits?: Record<string, number>; // {rótulo do kit: nº de sacolinhas}; cada sacolinha tem valor adicional fixo
 }
 
 interface CartContextType {
     cart: CartItem[];
     addToCart: (product: any, quantity?: number) => void;
     addWholesaleBundleToCart: (items: any[]) => void;
-    addKitToCart: (items: { product: any; quantity: number }[], kitLabel: string) => void;
+    addKitToCart: (items: { product: any; quantity: number }[], kitLabel: string, bags?: number) => void;
+    kitBagCount: number;
+    kitBagFee: number;
     removeFromCart: (id: number) => void;
     updateQuantity: (id: number, delta: number) => void;
     clearCart: () => void;
@@ -174,7 +177,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     // Kit montado na página de kits: cada produto entra como linha normal do carrinho, marcada com o
     // rótulo do kit. Se o produto já estava no carrinho, as quantidades somam e a linha guarda quantas
     // unidades são do kit (kitQty).
-    const addKitToCart = useCallback((items: { product: any; quantity: number }[], kitLabel: string) => {
+    const addKitToCart = useCallback((items: { product: any; quantity: number }[], kitLabel: string, bags: number = 1) => {
         setCart((prev) => {
             let next = [...prev];
             for (const { product, quantity } of items) {
@@ -183,9 +186,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
                 const idx = next.findIndex((it) => it.id === product.id && !it.isWholesale);
                 if (idx >= 0) {
                     const it = next[idx];
-                    next[idx] = { ...it, quantity: it.quantity + qty, kit: it.kit || kitLabel, kitQty: (it.kitQty || 0) + qty };
+                    const kits = { ...(it.kits || (it.kit ? { [it.kit]: 1 } : {})), [kitLabel]: bags };
+                    next[idx] = { ...it, quantity: it.quantity + qty, kits, kit: Object.keys(kits).join(' + '), kitQty: (it.kitQty || 0) + qty };
                 } else {
-                    next.push({ ...product, quantity: qty, isWholesale: false, kit: kitLabel, kitQty: qty });
+                    next.push({ ...product, quantity: qty, isWholesale: false, kit: kitLabel, kitQty: qty, kits: { [kitLabel]: bags } });
                 }
             }
             return next;
@@ -248,6 +252,15 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         }
     }, [token]);
 
+    // Sacolinha dos kits: R$ 7,99 fixo por sacolinha (o servidor recalcula; aqui é só exibição)
+    const kitBagPerLabel: Record<string, number> = {};
+    for (const it of cart) {
+        const map = it.kits || (it.kit ? { [it.kit]: 1 } : {});
+        for (const [label, n] of Object.entries(map)) kitBagPerLabel[label] = Math.max(kitBagPerLabel[label] || 0, Math.max(1, n));
+    }
+    const kitBagCount = Object.values(kitBagPerLabel).reduce((a, b) => a + b, 0);
+    const kitBagFee = Math.round(kitBagCount * 7.99 * 100) / 100;
+
     const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
     
     const isReseller = !!user?.is_reseller;
@@ -270,6 +283,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             addToCart, 
             addWholesaleBundleToCart,
             addKitToCart,
+            kitBagCount,
+            kitBagFee,
             removeFromCart, 
             updateQuantity, 
             clearCart,

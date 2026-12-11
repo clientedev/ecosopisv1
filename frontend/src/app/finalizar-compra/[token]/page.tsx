@@ -38,6 +38,7 @@ interface ReviewItem {
   isWholesale?: boolean;
   kit?: string;
   kitQty?: number;
+  kits?: Record<string, number>;
 }
 
 interface CatalogItem {
@@ -657,7 +658,7 @@ export default function FinalizarCompraWhatsAppPage() {
       items: items.map((item) => ({
         product_id: item.id,
         name: item.name + (item.kit ? ` [KIT: ${item.kit}]` : ""),
-        ...(item.kit ? { kit_name: item.kit, kit_quantity: item.kitQty || item.quantity } : {}),
+        ...(item.kit ? { kit_name: item.kit, kit_quantity: item.kitQty || item.quantity, kit_bags_map: (item as any).kits || { [item.kit]: 1 } } : {}),
         quantity: item.quantity,
         price:
           isWholesaleEligible && (item.isWholesale || isReseller)
@@ -771,7 +772,7 @@ export default function FinalizarCompraWhatsAppPage() {
             return {
               product_id: item.id,
               product_name: (discounted ? `${item.name} (Atacado)` : item.name) + (item.kit ? ` [KIT: ${item.kit}]` : ""),
-              ...(item.kit ? { kit_name: item.kit, kit_quantity: item.kitQty || item.quantity } : {}),
+              ...(item.kit ? { kit_name: item.kit, kit_quantity: item.kitQty || item.quantity, kit_bags_map: (item as any).kits || { [item.kit]: 1 } } : {}),
               quantity: item.quantity,
               price: discounted ? Math.round(item.price * 0.65 * 100) / 100 : item.price,
             };
@@ -1744,7 +1745,7 @@ export default function FinalizarCompraWhatsAppPage() {
                                 isWholesaleEligible && (item.isWholesale || isReseller)
                                   ? `${item.name} (Atacado)`
                                   : item.name,
-                              ...(item.kit ? { kit_name: item.kit, kit_quantity: item.kitQty || item.quantity } : {}),
+                              ...(item.kit ? { kit_name: item.kit, kit_quantity: item.kitQty || item.quantity, kit_bags_map: (item as any).kits || { [item.kit]: 1 } } : {}),
                               quantity: item.quantity,
                               price:
                                 isWholesaleEligible && (item.isWholesale || isReseller)

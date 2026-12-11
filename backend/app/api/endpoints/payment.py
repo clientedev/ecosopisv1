@@ -36,6 +36,7 @@ class CheckoutItemIn(BaseModel):
     price: float = 0.0
     kit_name: Optional[str] = None  # item faz parte de um kit montado em /kits-natal
     kit_quantity: Optional[int] = None
+    kit_bags_map: Optional[Dict[str, int]] = None  # {rótulo do kit: nº de sacolinhas}
 
     @model_validator(mode="before")
     @classmethod
@@ -373,8 +374,13 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
             shipping_price = 0.0
     data.shipping_price = shipping_price
 
+    # 6.1 Sacolinha dos kits: valor adicional fixo (R$ 7,99 por sacolinha), calculado só no servidor
+    from app.core.kit_bag import kit_bag_count, kit_bag_fee
+    kit_bags = kit_bag_count(data.items)
+    kit_bag_total = kit_bag_fee(data.items)
+
     # 7. Final total server calculation
-    final_total = max(0.01, round(subtotal + shipping_price - discount_amount - cashback_discount, 2))
+    final_total = max(0.01, round(subtotal + shipping_price + kit_bag_total - discount_amount - cashback_discount, 2))
     data.total = final_total
 
     return {
@@ -383,6 +389,8 @@ def _validate_and_calculate_order(data: CreateCheckoutIn, current_user: models.U
         "cashback_amount": cashback_discount,
         "shipping_price": shipping_price,
         "final_total": final_total,
+        "kit_bags": kit_bags,
+        "kit_bag_fee": kit_bag_total,
     }
 
 

@@ -46,7 +46,7 @@ import { trackInitiateCheckout, setMetaIdentity } from "@/lib/metaPixel";
 import { useLoading } from "@/context/LoadingContext";
 
 export default function CarrinhoPage() {
-    const { cart, updateQuantity, removeFromCart, cartTotal: subtotal, isWholesaleUnlocked, isReseller, clearCart } = useCart();
+    const { cart, updateQuantity, removeFromCart, cartTotal: subtotal, kitBagCount, kitBagFee, isWholesaleUnlocked, isReseller, clearCart } = useCart();
     const { user, token, refreshProfile } = useAuth();
     const [step, setStep] = useState<"cart" | "address" | "payment">("cart");
     const [loading, setLoading] = useState(false);
@@ -273,7 +273,7 @@ export default function CarrinhoPage() {
     // Total Cashback to Apply
     const cashbackDiscount = useCashback ? Math.min(availableCashback, subtotal - discount) : 0;
     
-    const finalTotal = Math.max(0, subtotal + shippingPrice - discount - cashbackDiscount);
+    const finalTotal = Math.max(0, subtotal + shippingPrice + kitBagFee - discount - cashbackDiscount);
 
     // Meta: e-mail digitado pelo visitante (sem login) melhora a correspondência dos eventos
     useEffect(() => {
@@ -721,7 +721,6 @@ export default function CarrinhoPage() {
                         return {
                             product_id: i.id,
                             product_name: (isItemDiscounted ? `${i.name} (Atacado)` : i.name) + (i.kit ? ` [KIT: ${i.kit}]` : ""),
-                            ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity } : {}),
                             quantity: i.quantity,
                             price: finalPrice
                         };
@@ -827,10 +826,10 @@ export default function CarrinhoPage() {
             return {
                 id: i.id,
                 product_id: i.id,
-                ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity } : {}),
+                ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity, kit_bags_map: i.kits || { [i.kit]: 1 } } : {}),
                 name: (isItemDiscounted ? `${i.name} (Atacado)` : i.name) + (i.kit ? ` [KIT: ${i.kit}]` : ""),
                 product_name: (isItemDiscounted ? `${i.name} (Atacado)` : i.name) + (i.kit ? ` [KIT: ${i.kit}]` : ""),
-                            ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity } : {}),
+                            ...(i.kit ? { kit_name: i.kit, kit_quantity: i.kitQty || i.quantity, kit_bags_map: i.kits || { [i.kit]: 1 } } : {}),
                 quantity: i.quantity,
                 price: finalPrice
             };
@@ -1664,6 +1663,12 @@ export default function CarrinhoPage() {
                                     <span>Subtotal</span>
                                     <span>R$ {subtotal.toFixed(2)}</span>
                                 </div>
+                                {kitBagFee > 0 && (
+                                    <div className={styles.mobilePriceSummaryRow}>
+                                        <span>Sacolinha de Natal ({kitBagCount}×)</span>
+                                        <span>R$ {kitBagFee.toFixed(2)}</span>
+                                    </div>
+                                )}
                                 <div className={styles.mobilePriceSummaryRow}>
                                     <span>Frete ({selectedShipping?.company})</span>
                                     <span>{appliesFreeShipping ? "Grátis" : `R$ ${shippingPrice.toFixed(2)}`}</span>
@@ -2418,6 +2423,12 @@ export default function CarrinhoPage() {
                                 <span>Subtotal</span>
                                 <span>R$ {subtotal.toFixed(2)}</span>
                             </div>
+                            {kitBagFee > 0 && (
+                                <div className={styles.summaryRow}>
+                                    <span>Sacolinha de Natal ({kitBagCount}×)</span>
+                                    <span>R$ {kitBagFee.toFixed(2)}</span>
+                                </div>
+                            )}
                             <div className={styles.summaryRow}>
                                 <span>Frete</span>
                                 <span>{appliesFreeShipping ? <strong style={{ color: "#2d5a27" }}>Grátis</strong> : (shippingPrice > 0 ? `R$ ${shippingPrice.toFixed(2)}` : (step === "cart" ? "Calculado a seguir" : "A calcular"))}</span>

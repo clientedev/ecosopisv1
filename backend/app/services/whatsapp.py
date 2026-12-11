@@ -153,7 +153,11 @@ def notify_julia_new_order(order: models.Order, db: Session) -> bool:
             items_lines.append(f"  • {qty}x {p_name} (R$ {price:.2f}){kit_tag}")
         has_kit = any(isinstance(it, dict) and it.get("kit_name") for it in items_list)
         if has_kit:
-            items_lines.append("\n🎁 *ATENÇÃO: este pedido contém KIT(s) para montar na sacolinha.*")
+            from app.core.kit_bag import kit_bag_count, kit_bag_fee
+            items_lines.append(
+                f"\n🎁 *ATENÇÃO: este pedido contém KIT(s) para montar na sacolinha.* "
+                f"({kit_bag_count(items_list)} sacolinha(s) • R$ {kit_bag_fee(items_list):.2f})"
+            )
 
         items_text = "\n".join(items_lines) if items_lines else "  • Cosméticos Naturais Ecosopis"
 

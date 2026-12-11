@@ -43,6 +43,8 @@ const getImageUrl = (url?: string) => {
     return url;
 };
 
+const BAG_PRICE = 7.99; // valor adicional fixo da sacolinha (o servidor cobra no checkout)
+
 const unitPrice = (p: KitProduct) =>
     p.is_on_sale && p.sale_price && p.sale_price > 0 && p.sale_price < p.price ? Number(p.sale_price) : Number(p.price || 0);
 
@@ -154,7 +156,7 @@ export default function KitsNatalPage() {
                     quantity: q * kitQty,
                 };
             });
-        addKitToCart(lines, kitQty > 1 ? `${label} (${kitQty} kits)` : label);
+        addKitToCart(lines, kitQty > 1 ? `${label} (${kitQty} kits)` : label, kitQty);
         setSel({});
         setKitQty(1);
     };
@@ -302,9 +304,13 @@ export default function KitsNatalPage() {
                                             <button aria-label="Mais um kit" onClick={() => setKitQty((n) => Math.min(50, n + 1))}><Plus size={16} /></button>
                                         </div>
                                     </div>
+                                    <ul className={styles.lines}>
+                                        <li><span>Produtos{kitQty > 1 ? ` (${kitQty}×)` : ""}</span><span>{brl(kitTotal * kitQty)}</span></li>
+                                        <li><span>Sacolinha de Natal ({kitQty}×)</span><span>{brl(BAG_PRICE * kitQty)}</span></li>
+                                    </ul>
                                     <div className={styles.total}>
                                         <span>Total do kit{kitQty > 1 ? ` (${kitQty}×)` : ""}</span>
-                                        <strong>{brl(kitTotal * kitQty)}</strong>
+                                        <strong>{brl(kitTotal * kitQty + BAG_PRICE * kitQty)}</strong>
                                     </div>
                                     <button className={styles.addBtn} onClick={handleAdd} disabled={!valid}>
                                         <Gift size={18} /> Adicionar kit ao carrinho

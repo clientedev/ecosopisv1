@@ -232,6 +232,15 @@ check(f"revendedor: 10 unidades misturadas → 35% OFF em tudo ({tot})", r.statu
 r = client.post("/api/payment/process-transparent-pix", headers=H_REV, json=payload([item(P_SOAP, 9)], shipping=0, service=31))
 check("revendedor com 9 unidades → preço cheio (360)", r.status_code == 200 and abs(r.json()["total"] - 360.0) < 0.01, r.text[:150])
 
+kit_item = item(P_SOAP, 5, price=0.01); kit_item.update({"kit_name": "Kit Natal #T1", "kit_bags_map": {"Kit Natal #T1": 2}})
+r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE, json=payload([kit_item], shipping=0, service=31))
+check("kit com 2 sacolinhas → + 2 × R$ 7,99 no total (200 + 15,98 = 215,98)", r.status_code == 200 and abs(r.json()["total"] - 215.98) < 0.01, r.text[:150])
+kit_item2 = item(P_SOAP, 5, price=0.01); kit_item2.update({"kit_name": "Kit Natal #T2"})
+r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE, json=payload([kit_item2], shipping=0, service=31))
+check("kit sem mapa de sacolinhas → 1 sacolinha (207,99)", r.status_code == 200 and abs(r.json()["total"] - 207.99) < 0.01, r.text[:150])
+r = client.post("/api/payment/process-transparent-pix", headers=H_ALICE, json=payload([item(P_SOAP, 5)], shipping=0, service=31))
+check("sem kit → sem sacolinha (200,00)", r.status_code == 200 and abs(r.json()["total"] - 200.0) < 0.01, r.text[:150])
+
 print("\n▶ 4. Fraude: quitar pedido caro com pagamento de outro pedido")
 r = client.post("/api/payment/process-transparent-pix", headers=H_BOB,
                 json=payload([item(P_CHEAP)], shipping=18.40, cpf="11144477735", email="bob@eco.com"))

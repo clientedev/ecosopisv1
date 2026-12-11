@@ -7,7 +7,7 @@ import styles from "./CartDrawer.module.css";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Truck, CheckCircle2 } from "lucide-react";
 
 export default function CartDrawer() {
-    const { cart, isCartOpen, closeCart, removeFromCart, updateQuantity, cartCount, cartTotal, isWholesaleUnlocked, isReseller } = useCart();
+    const { cart, isCartOpen, closeCart, removeFromCart, updateQuantity, cartCount, cartTotal, kitBagCount, kitBagFee, isWholesaleUnlocked, isReseller } = useCart();
 
     const freeShippingThreshold = 150;
     const remainingForFreeShipping = freeShippingThreshold - cartTotal;
@@ -158,6 +158,12 @@ export default function CartDrawer() {
                             <span className={styles.subtotalLabel}>Subtotal:</span>
                             <span className={styles.subtotalValue}>R$ {cartTotal.toFixed(2).replace(".", ",")}</span>
                         </div>
+                        {kitBagFee > 0 && (
+                            <div className={styles.subtotalRow}>
+                                <span className={styles.subtotalLabel}>Sacolinha de Natal ({kitBagCount}×):</span>
+                                <span className={styles.subtotalValue}>R$ {kitBagFee.toFixed(2).replace(".", ",")}</span>
+                            </div>
+                        )}
                         <p className={styles.taxNote}>Frete e cupons calculados no checkout</p>
 
                         <Link href="/carrinho" className={styles.checkoutBtn} onClick={closeCart}>
