@@ -258,33 +258,42 @@ export default function KitsNatalPage() {
                             {!loading && !error && visible.length === 0 && <p className={styles.state}>Nenhum produto disponível nesta categoria.</p>}
 
                             <div className={styles.grid}>
-                                {visible.map((p) => {
+                                {visible.map((p, i) => {
                                     const q = sel[p.id] || 0;
                                     const addable = canAdd(p);
                                     const price = unitPrice(p);
+                                    const variant = styles[`v${i % 4}`];
                                     return (
-                                        <article key={p.id} className={`${styles.card} ${q > 0 ? styles.cardSel : ""}`}>
-                                            <div className={styles.cardImg}>
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img src={getImageUrl(p.image_url)} alt={p.name} loading="lazy" />
-                                            </div>
-                                            <h3>{p.name}</h3>
-                                            <div className={styles.cardFoot}>
-                                                <strong>{brl(price)}</strong>
-                                                <div className={styles.stepper}>
-                                                    <button aria-label={`Remover ${p.name}`} onClick={() => change(p, -1)} disabled={q === 0}><Minus size={16} /></button>
-                                                    <span>{q}</span>
-                                                    <button
-                                                        aria-label={`Adicionar ${p.name}`}
-                                                        onClick={() => change(p, 1)}
-                                                        disabled={!addable}
-                                                        title={addable ? "" : "Não cabe com o que já está na sacolinha"}
-                                                    >
-                                                        <Plus size={16} />
-                                                    </button>
+                                        <article key={p.id} className={`${styles.card} ${variant} ${q > 0 ? styles.cardSel : ""} ${!addable && q === 0 ? styles.cardOff : ""}`}>
+                                            <div className={styles.swing} style={{ animationDelay: `${(i % 7) * -0.9}s` }}>
+                                                <span className={styles.string} aria-hidden="true" />
+                                                <div className={styles.ornament}>
+                                                    <div className={styles.body}>
+                                                        <span className={styles.ring} aria-hidden="true" />
+                                                        <div className={styles.cardImg}>
+                                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                            <img src={getImageUrl(p.image_url)} alt={p.name} loading="lazy" />
+                                                        </div>
+                                                        <h3>{p.name}</h3>
+                                                        <div className={styles.cardFoot}>
+                                                            <strong>{brl(price)}</strong>
+                                                            <div className={styles.stepper}>
+                                                                <button aria-label={`Remover ${p.name}`} onClick={() => change(p, -1)} disabled={q === 0}><Minus size={16} /></button>
+                                                                <span>{q}</span>
+                                                                <button
+                                                                    aria-label={`Adicionar ${p.name}`}
+                                                                    onClick={() => change(p, 1)}
+                                                                    disabled={!addable}
+                                                                    title={addable ? "" : "Não cabe com o que já está na sacolinha"}
+                                                                >
+                                                                    <Plus size={16} />
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        {!addable && <p className={styles.noFit}>Não cabe com a seleção atual</p>}
+                                                    </div>
                                                 </div>
                                             </div>
-                                            {!addable && <p className={styles.noFit}>Não cabe com a seleção atual</p>}
                                         </article>
                                     );
                                 })}
