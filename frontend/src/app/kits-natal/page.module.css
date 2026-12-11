@@ -161,7 +161,15 @@
 
 .rules { padding: 56px 0 76px; background: #fbf6e9; border-top: 1px dashed #cbb98f; }
 .menu { list-style: none; padding: 0; margin: 0 auto 26px; max-width: 640px; display: grid; gap: 4px; }
-.menu li { position: relative; padding: 10px 6px 10px 30px; border-bottom: 1px dotted #b9a57a; color: var(--wood); font-size: 1.02rem; }
+.menu li { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 10px 6px 10px 30px; border-bottom: 1px dotted #b9a57a; color: var(--wood); font-size: 1.02rem; }
+.menu li b { font-family: var(--font-logo), serif; color: var(--berry); }
+.example { max-width: 640px; margin: 0 auto 18px; text-align: center; color: var(--wood); }
+.meter { margin-top: 10px; }
+.meterBar { height: 12px; border-radius: 6px; background: rgba(90, 58, 34, 0.18); overflow: hidden; }
+.meterBar span { display: block; height: 100%; border-radius: 6px; transition: width 0.25s; }
+.meterOk { background: repeating-linear-gradient(45deg, var(--leaf) 0 8px, #7f9c3b 8px 16px); }
+.meterBad { background: var(--berry); }
+.meter small { display: block; margin-top: 6px; color: var(--wood); font-size: 0.8rem; }
 .menu li::before { content: "❄"; position: absolute; left: 4px; color: var(--berry); }
 .note { max-width: 640px; margin: 0 auto; padding: 14px 18px; border: 1px dashed var(--berry); color: #6e1b20; background: #fff8f0; font-style: italic; }
 

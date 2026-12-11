@@ -52,39 +52,27 @@ export function classifyForKit(name: string): KitCategory | null {
     return null;
 }
 
-type Group = { cats: KitCategory[]; max: number };
-export interface KitRecipe {
-    label: string;
-    groups: Group[];
-}
-
-export const KIT_RECIPES: KitRecipe[] = [
-    { label: "Até 6 óleos (vegetais ou essenciais)", groups: [{ cats: ["OLEO_VEGETAL", "OLEO_ESSENCIAL"], max: 6 }] },
-    { label: "1 desodorante + 2 óleos vegetais", groups: [{ cats: ["DESODORANTE"], max: 1 }, { cats: ["OLEO_VEGETAL"], max: 2 }] },
-    { label: "1 creme facial + 1 sabonete em barra", groups: [{ cats: ["CREME_FACIAL"], max: 1 }, { cats: ["SABONETE_BARRA"], max: 1 }] },
-    { label: "1 desodorante + 1 sabonete de açafrão", groups: [{ cats: ["DESODORANTE"], max: 1 }, { cats: ["SABONETE_ACAFRAO"], max: 1 }] },
-    { label: "Até 3 sabonetes de açafrão", groups: [{ cats: ["SABONETE_ACAFRAO"], max: 3 }] },
-    { label: "3 sabonetes em barra + 1 sabonete de açafrão", groups: [{ cats: ["SABONETE_BARRA"], max: 3 }, { cats: ["SABONETE_ACAFRAO"], max: 1 }] },
-    { label: "1 desodorante + 1 creme facial + 1 creme para os pés", groups: [{ cats: ["DESODORANTE"], max: 1 }, { cats: ["CREME_FACIAL"], max: 1 }, { cats: ["CREME_PE"], max: 1 }] },
-];
+// Espaço que cada item ocupa na sacolinha (a sacolinha comporta KIT_CAPACITY de espaço).
+// Calibrado com as combinações testadas pela equipe; ajuste aqui se testar outras.
+export const KIT_CAPACITY = 6;
+export const CATEGORY_SIZE: Record<KitCategory, number> = {
+    OLEO_VEGETAL: 1,
+    OLEO_ESSENCIAL: 1,
+    SABONETE_BARRA: 1,
+    SABONETE_ACAFRAO: 1.5, // vai na caixinha: ocupa mais
+    DESODORANTE: 2,
+    CREME_FACIAL: 2,
+    CREME_PE: 2,
+};
+export const MAX_ACAFRAO = 3;
 
 export type KitCounts = Partial<Record<KitCategory, number>>;
 
-/** A seleção cabe se estiver contida (em quantidades) em ao menos uma combinação testada. */
-export function recipesThatFit(counts: KitCounts): KitRecipe[] {
-    return KIT_RECIPES.filter((r) => {
-        const used = new Set<KitCategory>();
-        for (const g of r.groups) {
-            let sum = 0;
-            for (const c of g.cats) {
-                sum += counts[c] || 0;
-                used.add(c);
-            }
-            if (sum > g.max) return false;
-        }
-        return (Object.keys(counts) as KitCategory[]).every((c) => !(counts[c] || 0) || used.has(c));
-    });
-}
+export const usedSpace = (counts: KitCounts) =>
+    (Object.keys(counts) as KitCategory[]).reduce((acc, c) => acc + (counts[c] || 0) * CATEGORY_SIZE[c], 0);
 
-export const fits = (counts: KitCounts) => recipesThatFit(counts).length > 0;
+/** Cabe se o espaço total não passa da capacidade e respeita o limite de sabonetes de açafrão. */
+export const fits = (counts: KitCounts) =>
+    usedSpace(counts) <= KIT_CAPACITY + 1e-9 && (counts.SABONETE_ACAFRAO || 0) <= MAX_ACAFRAO;
+
 export const countUnits = (counts: KitCounts) => Object.values(counts).reduce((a, b) => a + (b || 0), 0);
