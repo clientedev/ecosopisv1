@@ -4,6 +4,7 @@ import Footer from "@/components/Footer/Footer";
 import ProductCard from "@/components/ProductCard/ProductCard";
 import NewsSection from "@/components/NewsSection/NewsSection";
 import HomeStoryCircles from "@/components/HomeStory/HomeStoryCircles";
+import KitNatalBuilder from "@/components/KitNatalBuilder/KitNatalBuilder";
 import dynamic from "next/dynamic";
 
 const ChatIA = dynamic(() => import("@/components/ChatIA/ChatIA"), { ssr: false });
@@ -1020,6 +1021,9 @@ return (
 
             {/* ── Stories em Destaque (Abaixo do Banner Principal) ── */}
             <HomeStoryCircles stories={homeStories} />
+
+            {/* ── Monte seu kit de Natal (primeira seção depois dos stories) ── */}
+            <KitNatalBuilder id="kit-natal" variant="home" />
 
 
 
