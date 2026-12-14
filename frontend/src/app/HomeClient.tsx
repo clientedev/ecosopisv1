@@ -249,18 +249,50 @@ export default function Home() {
         fetchCarousel();
     }, []);
 
+    // Slides em vídeo: só passam para o próximo quando o vídeo termina + 5s (o vídeo segue em loop nesse intervalo).
+    // Slides em imagem continuam usando slide_duration_ms (8s por padrão).
+    const VIDEO_AFTER_END_MS = 5000;
+    const VIDEO_FALLBACK_MS = 45000; // segurança: vídeo que nunca carrega/termina não trava o carrossel
+    const videoRefs = useRef<Record<number, HTMLVideoElement | null>>({});
+    const videoLastTimeRef = useRef<Record<number, number>>({});
+    const [videoFinishedIndex, setVideoFinishedIndex] = useState<number | null>(null);
+
+    const handleVideoTime = (index: number, el: HTMLVideoElement) => {
+        const last = videoLastTimeRef.current[index] ?? 0;
+        const now = el.currentTime;
+        videoLastTimeRef.current[index] = now;
+        // currentTime voltou ao começo = o vídeo acabou de completar uma volta
+        if (index === currentSlide && last > 0.5 && now < last - 0.5) setVideoFinishedIndex(index);
+    };
+
+    // Ao entrar um slide, o vídeo dele recomeça do zero (assim "terminar" significa o vídeo inteiro)
+    useEffect(() => {
+        setVideoFinishedIndex(null);
+        const idx = currentSlide >= deviceSlides.length ? 0 : currentSlide;
+        videoLastTimeRef.current[idx] = 0;
+        const el = videoRefs.current[idx];
+        if (el) {
+            try { el.currentTime = 0; el.play().catch(() => {}); } catch { /* ignore */ }
+        }
+    }, [currentSlide, deviceSlides]);
+
     useEffect(() => {
         if (deviceSlides.length <= 1) return;
 
         const safeIndex = currentSlide >= deviceSlides.length ? 0 : currentSlide;
-        const duration = deviceSlides[safeIndex]?.slide_duration_ms ?? 8000;
+        const slide = deviceSlides[safeIndex];
+        const isVideoSlide = Boolean(isMobile ? slide?.mobile_video_url : slide?.video_url);
+        const next = () => setCurrentSlide(prev => (prev + 1) % deviceSlides.length);
 
-        const timer = setTimeout(() => {
-            setCurrentSlide(prev => (prev + 1) % deviceSlides.length);
-        }, duration);
+        let timer: ReturnType<typeof setTimeout>;
+        if (isVideoSlide) {
+            timer = setTimeout(next, videoFinishedIndex === safeIndex ? VIDEO_AFTER_END_MS : VIDEO_FALLBACK_MS);
+        } else {
+            timer = setTimeout(next, slide?.slide_duration_ms ?? 8000);
+        }
 
         return () => clearTimeout(timer);
-    }, [deviceSlides, currentSlide]);
+    }, [deviceSlides, currentSlide, isMobile, videoFinishedIndex]);
 
     useEffect(() => {
         setCurrentSlide(0);
@@ -701,6 +733,8 @@ return (
                                                     slide.ctaPrimary?.link && !hasOverlayText ? (
                                                         <Link href={slide.ctaPrimary.link} style={{ display: 'block', width: '100%', height: 'auto' }}>
                                                             <video
+                                                                ref={(el) => { videoRefs.current[index] = el; }}
+                                                                onTimeUpdate={(e) => handleVideoTime(index, e.currentTarget)}
                                                                 src={mediaSrc}
                                                                 autoPlay
                                                                 muted
@@ -721,6 +755,8 @@ return (
                                                         </Link>
                                                     ) : (
                                                         <video
+                                                            ref={(el) => { videoRefs.current[index] = el; }}
+                                                            onTimeUpdate={(e) => handleVideoTime(index, e.currentTarget)}
                                                             src={mediaSrc}
                                                             autoPlay
                                                             muted
