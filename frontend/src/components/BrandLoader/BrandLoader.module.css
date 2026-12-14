@@ -161,3 +161,33 @@
   flex-direction: column;
   gap: 18px;
 }
+
+/* ── Tema Natal: árvore enfeitada + neve na abertura ── */
+.treeBox { position: relative; display: block; line-height: 0; }
+.natalLayer { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+:global(html[data-theme="natal"]) .natalLayer { display: block; }
+
+.nBall { transform-box: fill-box; transform-origin: 50% 0; opacity: 0; animation: nBallIn 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, nSway 3.2s ease-in-out 2s infinite; }
+@keyframes nBallIn { 0% { opacity: 0; transform: translateY(-26px) scale(0.2); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes nSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+.nStar { transform-box: fill-box; transform-origin: 50% 60%; opacity: 0; animation: nStarIn 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) 2.45s forwards, nPulse 2.2s ease-in-out 3.3s infinite; }
+@keyframes nStarIn { 0% { opacity: 0; transform: scale(0.1) rotate(-90deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes nPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25) drop-shadow(0 0 6px #ffd66b); } }
+
+.nLight { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: nLightIn 0.4s ease-out forwards, nTwinkle 1.6s ease-in-out infinite; }
+@keyframes nLightIn { to { opacity: 1; } }
+@keyframes nTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
+
+.natalSnow { display: none; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+:global(html[data-theme="natal"]) .natalSnow { display: block; }
+.natalSnow span {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff;
+  border: 1px solid rgba(120, 155, 200, 0.5); animation: nFall linear infinite;
+}
+@keyframes nFall { to { transform: translate3d(28px, 105vh, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nBall, .nStar, .nLight { animation-duration: 0.01s; animation-iteration-count: 1; opacity: 1; }
+  .natalSnow { display: none !important; }
+}

@@ -2809,3 +2809,26 @@
     .promoTrack { animation: none; }
     .promoList + .promoList { display: none; }
 }
+
+/* ===== Tema Natal: Mais Vendidos pendurados na guirlanda ===== */
+:global(html[data-theme="natal"]) .bestsellersGrid { padding-top: 104px; }
+:global(html[data-theme="natal"]) .bestsellerWrapper {
+  transform-origin: 50% -90px; animation: natalSwingBest 7s ease-in-out infinite;
+  border: 5px solid #a8242b; border-radius: 26px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 16px 22px -8px rgba(70, 40, 20, 0.35);
+}
+:global(html[data-theme="natal"]) .bestsellerWrapper:nth-child(1) { border-color: #c8952e; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 18px 26px -8px rgba(160, 110, 20, 0.45); }
+:global(html[data-theme="natal"]) .bestsellerWrapper:nth-child(3) { border-color: #4d6a26; animation-delay: -3.4s; }
+:global(html[data-theme="natal"]) .bestsellerWrapper:nth-child(2) { animation-delay: -1.7s; }
+:global(html[data-theme="natal"]) .bestsellerWrapper::before {
+  content: ""; position: absolute; top: -98px; left: -18px; right: -18px; height: 68px; z-index: 3; pointer-events: none;
+  background: url("/natal/guirlanda-a.svg") no-repeat 0 0 / 100% 100%; filter: drop-shadow(0 4px 3px rgba(40, 50, 20, 0.3));
+}
+:global(html[data-theme="natal"]) .bestsellerWrapper:nth-child(2)::before { background-image: url("/natal/guirlanda-b.svg"); }
+:global(html[data-theme="natal"]) .bestsellerWrapper::after {
+  content: ""; position: absolute; top: -70px; left: calc(50% - 1px); width: 2px; height: 74px; background: #a98650; z-index: 2;
+}
+:global(html[data-theme="natal"]) .rankBadge { background: linear-gradient(135deg, #b3262d, #8a1c22) !important; box-shadow: 0 4px 12px rgba(138, 28, 34, 0.45) !important; border: 2px solid #f3c969; }
+@keyframes natalSwingBest { 0%, 100% { rotate: -0.8deg; } 50% { rotate: 0.8deg; } }
+@media (max-width: 1024px) { :global(html[data-theme="natal"]) .bestsellersGrid { padding-top: 96px; gap: 120px; } }
+@media (prefers-reduced-motion: reduce) { :global(html[data-theme="natal"]) .bestsellerWrapper { animation: none; } }

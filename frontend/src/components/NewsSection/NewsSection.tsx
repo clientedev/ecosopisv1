@@ -212,7 +212,8 @@ export default function NewsSection() {
             const hasVideo = Boolean(videoSrc && !videoErrors[post.id]);
 
             return (
-              <article key={post.id} className={styles.card}>
+              <div key={post.id} className={styles.hang}>
+              <article className={styles.card}>
                 <Link href={`/novidades/${post.id}`} className={styles.mediaLink}>
                   <div className={styles.media}>
                     {hasVideo ? (
@@ -334,6 +335,7 @@ export default function NewsSection() {
                 </button>
               </div>
             </article>
+              </div>
           );
         })}
         </div>
