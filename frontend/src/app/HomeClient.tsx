@@ -712,8 +712,9 @@ return (
                                                                     width: '100%',
                                                                     height: 'auto',
                                                                     display: 'block',
-                                                                    objectFit: isCover ? 'cover' : 'contain',
-                                                                    maxHeight: activeHeight !== 'auto' ? activeHeight : undefined,
+                                                                    objectFit: isMobile ? 'contain' : (isCover ? 'cover' : 'contain'),
+                                                                    // Vídeo no celular nunca é cortado: a altura segue a proporção do próprio vídeo
+                                                                    maxHeight: !isMobile && activeHeight !== 'auto' ? activeHeight : undefined,
                                                                     pointerEvents: 'none'
                                                                 }}
                                                             />
@@ -731,8 +732,8 @@ return (
                                                                 width: '100%',
                                                                 height: 'auto',
                                                                 display: 'block',
-                                                                objectFit: isCover ? 'cover' : 'contain',
-                                                                maxHeight: activeHeight !== 'auto' ? activeHeight : undefined
+                                                                objectFit: isMobile ? 'contain' : (isCover ? 'cover' : 'contain'),
+                                                                maxHeight: !isMobile && activeHeight !== 'auto' ? activeHeight : undefined
                                                             }}
                                                         />
                                                     )
