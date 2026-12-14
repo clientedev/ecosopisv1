@@ -13,6 +13,7 @@ import WorldCupAnimation from "@/components/WorldCupAnimation/WorldCupAnimation"
 import AnniversaryAnimation from "@/components/AnniversaryAnimation/AnniversaryAnimation";
 import OutubroRosaAnimation from "@/components/OutubroRosaAnimation/OutubroRosaAnimation";
 import BlackFridayAnimation from "@/components/BlackFridayAnimation/BlackFridayAnimation";
+import NatalSnow from "@/components/NatalSnow/NatalSnow";
 import MetaPixel from "@/components/MetaPixel/MetaPixel";
 import { SITE_URL, SITE_NAME, SITE_ALTERNATE_NAMES, DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, INSTAGRAM_URL, jsonLd } from "@/lib/seo";
 
@@ -143,6 +144,7 @@ export default function RootLayout({
                                         <AnniversaryAnimation />
                                         <OutubroRosaAnimation />
                                         <BlackFridayAnimation />
+                                        <NatalSnow />
                                         {children}
                                         <CartDrawer />
                                         <WhatsAppPromptModal />

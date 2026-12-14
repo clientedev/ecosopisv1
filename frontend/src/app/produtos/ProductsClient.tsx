@@ -3,6 +3,8 @@ import { useEffect, useState, useMemo } from "react";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import ProductCard from "@/components/ProductCard/ProductCard";
+import ChristmasProductCard from "@/components/ChristmasProductCard/ChristmasProductCard";
+import { useTheme } from "@/context/ThemeContext";
 import styles from "./page.module.css";
 import { 
     Sparkles, Filter, LayoutGrid, DollarSign, Search, 
@@ -51,6 +53,8 @@ const sortOptions = [
 ];
 
 export default function ProductsPage({ initialProducts = [] }: { initialProducts?: any[] }) {
+    const { activeTheme } = useTheme();
+    const isNatal = activeTheme === "natal";
     const [allProducts, setAllProducts] = useState<any[]>(initialProducts);
     const [loading, setLoading] = useState(initialProducts.length === 0);
     
@@ -162,7 +166,7 @@ export default function ProductsPage({ initialProducts = [] }: { initialProducts
             <Header />
 
             {/* Clean Hero Section */}
-            <section className={styles.cleanCatalogHero}>
+            <section className={`${styles.cleanCatalogHero} ${isNatal ? styles.natalHero : ""}`}>
                 <div className={styles.heroInnerContainer}>
                     <h1 className={styles.heroTitle}>
                         {activeCategory === "all" ? "Nossos Produtos" : categories.find(c => c.id === activeCategory)?.name}
@@ -349,11 +353,19 @@ export default function ProductsPage({ initialProducts = [] }: { initialProducts
                             </button>
                         </div>
                     ) : (
-                        <div className={styles.spaciousProductGrid}>
-                            {filteredProducts.map((product: any) => (
-                                <ProductCard key={product.id} product={product} showMarketplace={false} />
-                            ))}
-                        </div>
+                        isNatal ? (
+                            <div className={styles.natalGrid}>
+                                {filteredProducts.map((product: any, i: number) => (
+                                    <ChristmasProductCard key={product.id} product={product} index={i} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className={styles.spaciousProductGrid}>
+                                {filteredProducts.map((product: any) => (
+                                    <ProductCard key={product.id} product={product} showMarketplace={false} />
+                                ))}
+                            </div>
+                        )
                     )}
                 </div>
             </main>

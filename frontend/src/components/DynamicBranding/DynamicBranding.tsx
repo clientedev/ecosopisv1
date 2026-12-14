@@ -45,6 +45,14 @@ const THEMES: Record<string, Record<string, string>> = {
         text_secondary: "#5a2040",
         bg_color: "#fff5f8",
     },
+    natal: {
+        primary_color: "#b3262d",
+        primary_color_dark: "#8a1c22",
+        secondary_color: "#ffffff",
+        text_primary: "#1f1a14",
+        text_secondary: "#4a3f35",
+        bg_color: "#fbf6ec",
+    },
     black_friday: {
         primary_color: "#111111",
         primary_color_dark: "#000000",
@@ -728,6 +736,33 @@ export default function DynamicBranding() {
         }
     ` : '';
 
+    const NT = 'html[data-theme="natal"]';
+    const natalExtras = themeId === "natal" ? `
+        .btn-primary {
+            background: linear-gradient(135deg, #b3262d 0%, #8a1c22 100%) !important;
+            border-color: #8a1c22 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(179, 38, 45, 0.3) !important;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2f5a2a 0%, #234420 100%) !important;
+            border-color: #234420 !important;
+            transform: translateY(-1px);
+        }
+        .btn-outline { border-color: #b3262d !important; color: #b3262d !important; }
+        .btn-outline:hover { background-color: rgba(179, 38, 45, 0.07) !important; }
+        ${NT} [class*="cartBadge"] { background: #b3262d !important; color: #fff !important; }
+        ${NT} [class*="highlightNavLink"], ${NT} [class*="liaLink"] { color: #2f5a2a !important; }
+        ${NT} [class*="avatar"] { background: #2f5a2a !important; }
+        ${NT} svg[fill="#4B8411"] { fill: #c8952e !important; color: #c8952e !important; stroke: #c8952e !important; }
+        ${NT} [class*="reviewStars"], ${NT} [class*="statIcon"], ${NT} [class*="diagnosticIcon"] { color: #b3262d !important; }
+        ${NT} [class*="sectionBadge"], ${NT} [class*="scientificBadge"], ${NT} .scientific-badge {
+            background: rgba(47, 90, 42, 0.08) !important; color: #2f5a2a !important; border-color: rgba(47, 90, 42, 0.25) !important;
+        }
+        ${NT} [class*="ProductCard_saleBadge"]:not([class*="Christmas"]) { background: #b3262d !important; color: #fff !important; }
+        ${NT} [class*="ProductCard_salePrice"]:not([class*="Christmas"]), ${NT} [class*="ProductCard_price"]:not([class*="Christmas"]) { color: #b3262d !important; }
+    ` : '';
+
     return (
         <style dangerouslySetInnerHTML={{
             __html: `
@@ -773,6 +808,7 @@ export default function DynamicBranding() {
                 ${pgProdutosV2Extras}
                 ${octubroRosaExtras}
                 ${blackFridayExtras}
+                ${natalExtras}
             `
         }} />
     );

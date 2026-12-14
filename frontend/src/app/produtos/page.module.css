@@ -456,3 +456,33 @@
         font-size: 1.25rem;
     }
 }
+/* ===== Tema Natal: topo com guirlanda e produtos pendurados ===== */
+.natalHero {
+    position: relative;
+    background: linear-gradient(180deg, #f3ead6 0%, #fbf6ec 100%);
+    border-bottom: 1px solid #e6d9bb;
+    padding-top: 150px;
+}
+.natalHero::before {
+    content: ""; position: absolute; top: 56px; left: 0; right: 0; height: 74px; pointer-events: none;
+    background: url("/natal/guirlanda-a.svg") repeat-x 0 0 / 300px 80px;
+    filter: drop-shadow(0 4px 3px rgba(40, 50, 20, 0.3));
+}
+.natalHero .heroTitle { color: #8a1c22; font-family: var(--font-logo), var(--font-header), serif; }
+.natalHero .heroSubtitle { color: #5a3a22; }
+.natalHero .catPill { border-color: #d8c79c; background: #fffaf0; color: #5a3a22; }
+.natalHero .catPillActive { background: #a8242b; border-color: #a8242b; box-shadow: 0 4px 14px rgba(168, 36, 43, 0.3); }
+
+.natalGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 14px 22px;
+    padding-top: 6px;
+}
+@media (max-width: 768px) {
+    .natalHero { padding-top: 130px; }
+    .natalHero::before { top: 50px; }
+}
+@media (max-width: 520px) {
+    .natalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+}

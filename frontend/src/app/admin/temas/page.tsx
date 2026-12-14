@@ -174,6 +174,18 @@ const THEME_DEFINITIONS: ThemeDefinition[] = [
         features: ["Cores rosa vibrantes em toda a loja", "Animação de laços e flores ao carregar e clicar", "Fundo rosado suave", "Logo filtrado para rosa", "Barra de anúncio rosa animada"],
     },
     {
+        id: "natal" as ThemeId,
+        name: "Natal 🎄",
+        description: "Natal Ecosopis: neve caindo no site todo, vermelho e verde natalinos e, na aba Produtos, os produtos viram enfeites pendurados numa guirlanda de pinheiro.",
+        emoji: "🎄",
+        primary: "#b3262d",
+        primaryDark: "#8a1c22",
+        bg: "#fbf6ec",
+        accent: "#c8952e",
+        tags: ["Sazonal", "Vermelho", "Verde", "Natal"],
+        features: ["Neve caindo em todas as páginas", "Botões vermelhos com laço e detalhes dourados", "Produtos como enfeites pendurados na guirlanda", "Fundo creme quentinho"],
+    },
+    {
         id: "black_friday" as ThemeId,
         name: "Black Friday 🔥",
         description: "Black Friday elegante, mantendo o visual claro da Ecosopis: preto como cor principal (botões, logo, rodapé) e vermelho só nos descontos e preços. Faixa fina no topo com contagem regressiva para 27/11, abertura do site em versão preta e confetes discretos.",
